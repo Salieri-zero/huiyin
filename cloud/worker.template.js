@@ -76,16 +76,18 @@ async function getPoll(env, id) {
   return poll;
 }
 
-async function votesOf(env, id) {
+// KV 的 list 索引是最终一致的，刚写入的记录可能查不到，
+// 因此把本次请求刚写入的记录通过 extra 合并进来，保证提交后立刻可见。
+async function votesOf(env, id, extra) {
   const keys = await listKeys(env, "vote:" + id + ":");
   const votes = await readMany(env, keys);
-  return votes.sort((a, b) => a.createdAt - b.createdAt);
+  return votes.concat(extra || []).sort((a, b) => a.createdAt - b.createdAt);
 }
 
-async function commentsOf(env, id) {
+async function commentsOf(env, id, extra) {
   const keys = await listKeys(env, "comment:" + id + ":");
   const list = await readMany(env, keys);
-  return list.sort((a, b) => a.createdAt - b.createdAt);
+  return list.concat(extra || []).sort((a, b) => a.createdAt - b.createdAt);
 }
 
 function judge(counts) {
@@ -107,9 +109,9 @@ function judge(counts) {
   };
 }
 
-async function payload(env, poll, device = "") {
+async function payload(env, poll, device = "", extras = {}) {
   const options = poll.options;
-  const votes = await votesOf(env, poll.id);
+  const votes = await votesOf(env, poll.id, extras.votes);
   const counts = options.map(() => 0);
   for (const v of votes) if (v.optionIndex >= 0 && v.optionIndex < counts.length) counts[v.optionIndex]++;
   const total = counts.reduce((a, b) => a + b, 0);
@@ -133,7 +135,7 @@ async function payload(env, poll, device = "") {
             reason: v.reason, createdAt: v.createdAt,
           }))
       : [];
-    data.comments = (await commentsOf(env, poll.id)).map((c) => ({
+    data.comments = (await commentsOf(env, poll.id, extras.comments)).map((c) => ({
       id: c.id, content: c.content, nickname: c.nickname,
       replyTo: c.replyTo || null, createdAt: c.createdAt,
     }));
@@ -228,11 +230,12 @@ async function api(request, env, path, url) {
       if (await env.KV.get(key)) {
         return fail(409, "你已参与过本次表决，一台设备只能投一次", "ALREADY_VOTED");
       }
-      await env.KV.put(key, JSON.stringify({
+      const vote = {
         id: rid(ID_CHARS, 12), deviceId: device, optionIndex,
         reason, nickname: clean(body.nickname, 20), createdAt: Date.now(),
-      }));
-      return json({ ok: true, poll: await payload(env, poll, device) });
+      };
+      await env.KV.put(key, JSON.stringify(vote));
+      return json({ ok: true, poll: await payload(env, poll, device, { votes: [vote] }) });
     }
 
     if (kind === "comments") {
@@ -248,11 +251,12 @@ async function api(request, env, path, url) {
       }
       const now = Date.now();
       const cid = rid(ID_CHARS, 12);
-      await env.KV.put("comment:" + id + ":" + now + "-" + cid, JSON.stringify({
+      const comment = {
         id: cid, content, nickname: clean(body.nickname, 20),
         replyTo, createdAt: now,
-      }));
-      return json({ ok: true, poll: await payload(env, poll, device) });
+      };
+      await env.KV.put("comment:" + id + ":" + now + "-" + cid, JSON.stringify(comment));
+      return json({ ok: true, poll: await payload(env, poll, device, { comments: [comment] }) });
     }
 
     const code = clean(body.adminCode, 12).toUpperCase();
