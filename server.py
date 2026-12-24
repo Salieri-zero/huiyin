@@ -498,7 +498,7 @@ class Handler(BaseHTTPRequestHandler):
     def api_vote(self, pid, body):
         reason = clean_text(body.get('reason'), 500)
         if not reason:
-            return self.fail(400, '请写下你的投票依据')
+            return self.fail(400, '请写下你的投票理由')
         device = clean_text(body.get('deviceId'), 64)
         if not device:
             return self.fail(400, '缺少设备标识，请刷新页面后重试')
@@ -597,7 +597,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_body(204, b'', 'image/x-icon')
 
         rel = path.strip('/')
-        if rel == '' or rel == 'new' or re.match(r'^[sp]/[A-Za-z0-9]+$', rel):
+        if rel == '' or rel == 'new' or rel == 'help' or re.match(r'^[sp]/[A-Za-z0-9]+$', rel):
             return self.serve_file(os.path.join(PUBLIC, 'index.html'), 'text/html; charset=utf-8')
 
         target = os.path.normpath(os.path.join(PUBLIC, rel))

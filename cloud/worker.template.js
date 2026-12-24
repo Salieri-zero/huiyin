@@ -219,7 +219,7 @@ async function api(request, env, path, url) {
 
     if (kind === "votes") {
       const reason = clean(body.reason, 500);
-      if (!reason) return fail(400, "请写下你的投票依据");
+      if (!reason) return fail(400, "请写下你的投票理由");
       if (!device) return fail(400, "缺少设备标识，请刷新页面后重试");
       const optionIndex = Number(body.optionIndex);
       if (!Number.isInteger(optionIndex) || optionIndex < 0 || optionIndex >= poll.options.length) {
@@ -289,7 +289,7 @@ export default {
         });
       }
       if (url.pathname === "/favicon.ico") return new Response(null, { status: 204 });
-      if (path === "/" || path === "/new" || /^\/[sp]\/[A-Za-z0-9]+$/.test(path)) return page();
+      if (path === "/" || path === "/new" || path === "/help" || /^\/[sp]\/[A-Za-z0-9]+$/.test(path)) return page();
       return page(404);
     } catch (e) {
       return fail(500, "服务内部错误，请稍后重试");

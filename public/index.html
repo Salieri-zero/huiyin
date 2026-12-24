@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f6f4ef">
-<title>回声表决器 · 一条链接组织一场表决</title>
+<title>回声表决器</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f4f45'/%3E%3Ccircle cx='9' cy='16' r='2.6' fill='%23f6f4ef'/%3E%3Cpath d='M14 10a8 8 0 0 1 0 12' fill='none' stroke='%23f6f4ef' stroke-width='2' stroke-linecap='round' opacity='.7'/%3E%3Cpath d='M19 6a14 14 0 0 1 0 20' fill='none' stroke='%23f6f4ef' stroke-width='2' stroke-linecap='round' opacity='.4'/%3E%3C/svg%3E">
 <style>
   :root{
@@ -66,19 +66,11 @@
   @media (max-width:720px){.nav{display:none}.head-right .pill{display:none}.head-inner{height:58px}}
 
   /* ---------- hero ---------- */
-  .hero{padding:54px 0 30px;display:grid;grid-template-columns:1.35fr .65fr;gap:36px;align-items:end}
-  .eyebrow{display:inline-flex;align-items:center;gap:9px;font-size:12px;letter-spacing:.16em;color:var(--green);font-weight:600}
-  .eyebrow::before{content:"";width:26px;height:1px;background:var(--green);opacity:.55}
-  .hero h1{font-size:clamp(32px,4.9vw,52px);line-height:1.13;letter-spacing:-.025em;margin:14px 0 16px;font-weight:700}
-  .hero h1 em{font-style:normal;position:relative;white-space:nowrap}
-  .hero h1 em::after{content:"";position:absolute;left:0;right:0;bottom:4px;height:9px;background:linear-gradient(90deg,rgba(169,104,42,.28),rgba(169,104,42,.1));border-radius:3px;z-index:-1}
-  .hero p.lead{max-width:34em;color:var(--ink-2);font-size:15.5px;margin:0 0 24px}
+  .hero{padding:24px 0 16px}
+  .hero h1{font-size:clamp(24px,4vw,32px);line-height:1.25;letter-spacing:-.02em;margin:0 0 8px;font-weight:700}
+  .hero p.lead{color:var(--ink-2);font-size:14px;line-height:1.75;margin:0 0 16px}
   .hero-actions{display:flex;gap:10px;flex-wrap:wrap}
-  .hero-side{border-left:1px solid var(--line-2);padding-left:26px;padding-bottom:6px}
-  .hero-side .quote{font-size:13.5px;color:var(--ink-2);line-height:1.8;margin:0}
-  .hero-side .quote b{color:var(--green);font-weight:600}
-  .hero-side .sign{margin-top:10px;font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--ink-3)}
-  @media (max-width:860px){.hero{grid-template-columns:1fr;gap:24px;padding-top:38px}.hero-side{border-left:0;border-top:1px solid var(--line);padding:20px 0 0}}
+  @media (max-width:860px){.hero{padding-top:18px}}
 
   /* ---------- buttons ---------- */
   .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:11px;padding:11px 20px;font-size:14.5px;font-weight:600;line-height:1;transition:.18s;border:1px solid transparent;white-space:nowrap}
@@ -104,7 +96,7 @@
   @media (max-width:640px){.stat{padding:0 18px}.stat b{font-size:20px}}
 
   /* ---------- list ---------- */
-  .list-sec{padding:34px 0 20px}
+  .list-sec{padding:16px 0 20px}
   .list-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:18px;flex-wrap:wrap}
   .list-head h2{font-size:20px;margin:0;letter-spacing:-.01em;font-weight:700}
   .list-head .sub{font-size:13px;color:var(--ink-3);margin-top:2px}
@@ -219,31 +211,19 @@
   .section-head span{font-size:12.5px;color:var(--ink-3)}
 
   .result{position:relative;overflow:hidden;border-radius:var(--radius);border:1px solid #cfdad2;background:linear-gradient(135deg,#f4f8f3,#eaf1ea);padding:26px 28px;box-shadow:var(--shadow);animation:rise .5s cubic-bezier(.2,.7,.3,1) both}
-  .result-label{font-family:var(--mono);font-size:11px;letter-spacing:.18em;color:#4d7263;text-transform:uppercase}
+  .result-label{font-size:12px;color:#4d7263;font-weight:600}
   .result h2{margin:8px 0 6px;font-size:clamp(24px,3vw,30px);letter-spacing:-.02em;line-height:1.35;color:var(--green-deep)}
   .result p{margin:0;font-size:13.5px;color:#4f6357;line-height:1.7;position:relative}
-  .result .rings{position:absolute;right:-40px;top:-30px;width:180px;height:180px;opacity:.5;pointer-events:none}
-  .result .rings span{position:absolute;inset:0;margin:auto;border:1px solid #9db8a8;border-radius:50%}
-  .result .rings span:nth-child(1){width:54px;height:54px}
-  .result .rings span:nth-child(2){width:100px;height:100px;opacity:.6}
-  .result .rings span:nth-child(3){width:150px;height:150px;opacity:.35}
 
   .echo{position:relative;overflow:hidden;border-radius:var(--radius);border:1px solid #ecdcc4;background:linear-gradient(178deg,#fdf7ec,#fbf2e4);padding:26px 28px 24px;box-shadow:var(--shadow);animation:rise .55s cubic-bezier(.2,.7,.3,1) both}
   .echo-head{position:relative;margin-bottom:20px}
-  .echo-eyebrow{font-family:var(--mono);font-size:10.5px;letter-spacing:.2em;color:#a2713a;font-weight:600}
-  .echo-head h2{margin:7px 0 6px;font-size:21px;letter-spacing:-.015em;color:#5c3d1d;line-height:1.4}
+  .echo-head h2{margin:0 0 6px;font-size:21px;letter-spacing:-.015em;color:#5c3d1d;line-height:1.4}
   .echo-head p{margin:0;font-size:13px;color:#8a6a45;line-height:1.7;max-width:42em}
-  .echo-rings{position:absolute;right:-18px;top:-42px;width:140px;height:140px;pointer-events:none;opacity:.5}
-  .echo-rings span{position:absolute;inset:0;margin:auto;border:1px solid #d9b78b;border-radius:50%}
-  .echo-rings span:nth-child(1){width:36px;height:36px;background:rgba(217,183,139,.25)}
-  .echo-rings span:nth-child(2){width:78px;height:78px;opacity:.6}
-  .echo-rings span:nth-child(3){width:120px;height:120px;opacity:.35}
   .echo-list{display:flex;flex-direction:column;gap:10px;position:relative}
   .echo-card{position:relative;background:#fffdf8;border:1px solid #f0e2ce;border-left:3px solid #c99a5f;border-radius:0 12px 12px 0;padding:16px 18px 14px;box-shadow:0 10px 22px -22px rgba(92,61,29,.6)}
-  .echo-card p{margin:0 0 10px;font-size:14.5px;line-height:1.8;color:#3d3428;white-space:pre-wrap;word-break:break-word;padding-right:26px}
+  .echo-card p{margin:0 0 10px;font-size:14.5px;line-height:1.8;color:#3d3428;white-space:pre-wrap;word-break:break-word}
   .echo-card footer{display:flex;align-items:center;gap:8px;font-size:11.5px;color:#a08a6c;font-family:var(--mono);flex-wrap:wrap}
   .echo-card footer .opt{font-family:var(--sans);background:#f7ecdb;color:#8c6a3c;padding:1px 7px;border-radius:5px;font-size:11px;font-weight:600}
-  .echo-card .idx{position:absolute;right:16px;top:14px;font-family:var(--mono);font-size:11px;color:#d8c3a4;letter-spacing:.1em}
   .echo-empty{padding:22px;text-align:center;color:#96784f;font-size:13.5px;background:rgba(255,253,248,.6);border:1px dashed #e6d3b6;border-radius:12px}
   .echo-actions{margin-top:8px}
   .reply-btn{font-size:11.5px;color:#a2713a;font-weight:600}
@@ -283,6 +263,11 @@
   .side-card .hint{margin:10px 0 0;text-align:center}
   .notice{border:1px solid #e8ddce;background:rgba(253,247,239,.7);border-radius:14px;padding:16px 18px;font-size:12px;line-height:1.75;color:#8a7357}
   .notice b{display:block;color:#6f5334;font-size:12.5px;margin-bottom:4px}
+  .rules{margin:0;padding:0;list-style:none;counter-reset:rule;display:flex;flex-direction:column;gap:16px}
+  .rules li{position:relative;padding-left:36px;font-size:14px;line-height:1.8;color:var(--ink-2)}
+  .rules li::before{counter-increment:rule;content:counter(rule);position:absolute;left:0;top:3px;width:22px;height:22px;border-radius:50%;background:var(--green);color:#fff;font-size:12px;line-height:22px;text-align:center;font-family:var(--mono)}
+  .rules b{display:block;color:var(--ink);font-size:15px;margin-bottom:3px;font-weight:600}
+  .help-h{font-size:17px;margin:0 0 12px;letter-spacing:-.01em}
 
   .voted-note{display:flex;gap:14px;align-items:flex-start;border:1px solid #cfdad2;background:linear-gradient(135deg,#f4f8f3,#edf3ed);border-radius:14px;padding:18px 20px;animation:rise .4s ease both}
   .voted-note .ok{width:26px;height:26px;flex:none;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;font-size:13px;margin-top:2px}
@@ -471,6 +456,7 @@
     var m;
     if (path === '/') return { name: 'home' };
     if (path === '/new') return { name: 'new' };
+    if (path === '/help') return { name: 'help' };
     if ((m = path.match(/^\/s\/([A-Za-z0-9]+)$/))) return { name: 'share', id: m[1] };
     if ((m = path.match(/^\/p\/([A-Za-z0-9]+)$/))) return { name: 'poll', id: m[1] };
     return { name: 'fail' };
@@ -508,22 +494,20 @@
 
   function header(active){
     return '<header class="site-head"><div class="wrap head-inner">'
-      + '<a class="brand" href="/" data-link>' + LOGO + '<span><b>回声表决器</b><small>ECHO VOTE</small></span></a>'
+      + '<a class="brand" href="/" data-link>' + LOGO + '<span><b>回声表决器</b></span></a>'
       + '<nav class="nav">'
       + '<a href="/" data-link' + (active === 'home' ? ' class="on"' : '') + '>首页</a>'
       + '<a href="/new" data-link' + (active === 'new' ? ' class="on"' : '') + '>发起表决</a>'
+      + '<a href="/help" data-link' + (active === 'help' ? ' class="on"' : '') + '>使用说明</a>'
       + '</nav>'
-      + '<div class="head-right"><span class="pill"><i></i>一条链接 · 票数合并</span></div>'
+      + '<div class="head-right"><a class="btn ghost small" href="/help" data-link>使用说明</a></div>'
       + '</div></header>';
   }
 
   function footer(){
     return '<footer class="site-foot"><div class="wrap foot-inner">'
-      + '<div><p>回声表决器 · 用于班级、社团等学生组织内部议题的理性讨论</p>'
-      + '<p class="fine">表决结果按多数票生效，回声区只呈现理由，不改变结论。链接不携带身份信息，'
-      + '同一设备对同一议题只接受一条投票记录；清除浏览器数据或更换设备可以再次提交，'
-      + '本工具不做强身份校验，适用于同学之间的信任场景。请勿用于敏感或对立性话题。</p></div>'
-      + '<a class="btn link" href="/new" data-link>发起一场表决 →</a>'
+      + '<div><p>回声表决器 · 班级、社团等学生组织的内部表决工具</p></div>'
+      + '<a class="btn link" href="/help" data-link>使用说明</a>'
       + '</div></footer>';
   }
 
@@ -546,30 +530,16 @@
     app.innerHTML = header('home')
       + '<main class="wrap">'
       + '<section class="hero">'
-      +   '<div>'
-      +     '<span class="eyebrow">共享链接表决</span>'
-      +     '<h1>一条链接，<br>组织一场<em>有回声</em>的表决</h1>'
-      +     '<p class="lead">填好议题与选项，生成一条链接发到班级群。大家点开就能投票，票数实时合并；'
-      +     '表决结束后先看结论，再把少数派的全部理由摆到台面上。</p>'
-      +     '<div class="hero-actions">'
-      +       '<a class="btn primary" href="/new" data-link>发起一场表决</a>'
-      +       '<a class="btn ghost" href="#recent" data-link>看看近期议题</a>'
-      +     '</div>'
+      +   '<h1>回声表决器</h1>'
+      +   '<p class="lead">发起一场表决，把链接发到群里，大家投票时必须写理由。</p>'
+      +   '<div class="hero-actions">'
+      +     '<a class="btn primary" href="/new" data-link>发起一场表决</a>'
+      +     '<a class="btn ghost" href="/help" data-link>使用说明</a>'
       +   '</div>'
-      +   '<aside class="hero-side">'
-      +     '<p class="quote">多数票决定结论，<b>少数派的理由不被跳过</b>。<br>'
-      +     '结论是一句话，回声是这句话为什么没能说服所有人。</p>'
-      +     '<div class="sign">MAJORITY DECIDES / MINORITY SPEAKS</div>'
-      +   '</aside>'
       + '</section>'
-      + '<div class="stats" id="stats">'
-      +   '<div class="stat"><b>—</b><span>进行中</span></div>'
-      +   '<div class="stat"><b>—</b><span>已结算</span></div>'
-      +   '<div class="stat"><b>—</b><span>累计参与</span></div>'
-      + '</div>'
       + '<section class="list-sec" id="recent">'
-      +   '<div class="list-head"><div><h2>近期议题</h2>'
-      +     '<div class="sub">点开任意一场查看票数；已结算的议题会展示少数派回声</div></div>'
+      +   '<div class="list-head"><div><h2>议题列表</h2>'
+      +     '<div class="sub" id="stats-sub">点开任意一场查看票数；已结算的议题会公开反方理由</div></div>'
       +     '<div class="filter" id="filters"></div>'
       +   '</div>'
       +   '<div id="home-body"><div class="loading">正在加载议题…</div></div>'
@@ -610,16 +580,10 @@
     var body = document.getElementById('home-body');
     if (!body) return;
 
-    var stats = state.feed.summary || { voting: 0, closed: 0, participants: 0 };
-    var statsBox = document.getElementById('stats');
-    if (statsBox){
-      statsBox.innerHTML = ''
-        + '<div class="stat"><b>' + stats.voting + '</b><span>进行中</span></div>'
-        + '<div class="stat"><b>' + stats.closed + '</b><span>已结算</span></div>'
-        + '<div class="stat"><b>' + stats.participants + '</b><span>累计参与</span></div>';
-    }
-
     var all = state.feed.polls || [];
+    var sub = document.getElementById('stats-sub');
+    if (sub) sub.textContent = '本站共 ' + all.length + ' 场表决；已结算的议题会公开反方理由，点开即可查看';
+
     var mine = {};
     mineList().forEach(function(m){ mine[m.id] = m; });
 
@@ -653,7 +617,7 @@
     if (p.status === 'closed' && !p.result.empty){
       note = p.result.tie
         ? '<span class="minority-note">票数持平</span>'
-        : '<span class="minority-note">回声已出示</span>';
+        : '<span class="minority-note">反方理由已公开</span>';
     }
     return '<a class="topic-card" href="/p/' + esc(p.id) + '" data-link>'
       + '<div class="card-top">'
@@ -672,6 +636,27 @@
       +   '<span class="view">进入表决 →</span>'
       + '</div>'
       + '</a>';
+  }
+
+  /* ---------------- 使用说明 ---------------- */
+  function pageHelp(){
+    app.innerHTML = header('help')
+      + '<main class="narrow" style="padding:32px 0 10px">'
+      + '<a class="back" href="/" data-link>← 返回首页</a>'
+      + '<h1 class="page-title">使用说明</h1>'
+      + '<p class="page-sub">在班级群、社团群里组织一场表决，并把少数一方的理由留下来。</p>'
+      + '<div class="card"><h2 class="help-h">三条规则</h2>'
+      +   '<ol class="rules">'
+      +   '<li><b>投票必须写理由</b>不填理由就无法提交。每一票都带上下文，而不是只有一个数字。</li>'
+      +   '<li><b>理由在投票阶段不公开，结算后反方理由全部公开</b>投票时看不到别人的理由，避免先投的人影响后投的人；结算后按提交顺序逐条列出，不抽样、不排序、不删改。</li>'
+      +   '<li><b>讨论只围绕这些理由展开</b>表决结束后可以回应某一条理由继续讨论，讨论不会改变已经产生的结果。</li>'
+      +   '</ol></div>'
+      + '<div class="card" style="margin-top:16px"><h2 class="help-h">一人一票</h2>'
+      +   '<p class="hint" style="margin:0">不需要注册账号。同一台设备对同一场表决只能投一次。链接可以直接转发到群里，谁点开谁投。</p></div>'
+      + '<div class="card" style="margin-top:16px"><h2 class="help-h">边界说明</h2>'
+      +   '<p class="hint" style="margin:0">本工具不做强身份校验，清除浏览器数据或更换设备后可以再次投票，适用于同学之间的信任场景。结果按多数票生效，平票时不设胜出方，零票时不形成结论也不公开理由。请勿用于敏感或对立性话题。</p></div>'
+      + '<div class="form-actions" style="margin-top:20px"><a class="btn primary" href="/new" data-link>发起一场表决</a></div>'
+      + '</main>' + footer();
   }
 
   /* ---------------- 创建议题 ---------------- */
@@ -713,9 +698,7 @@
       +     '<span class="hint">生成后会展示链接与二维码，并给你一个发起人管理码，用来提前结束表决。</span>'
       +   '</div>'
       + '</form></div>'
-      + '<div class="notice" style="margin-top:18px"><b>一人一票的边界</b>'
-      + '不注册账号就无法严格校验身份。本工具给每台设备生成一个随机标识，同一设备对同一议题只接受一条记录；'
-      + '清除浏览器数据或换设备可以再次提交，适用于同学之间的信任场景。</div>'
+      + '<p class="hint" style="margin-top:14px">不注册账号，同一台设备对同一场表决只能投一次，详见<a class="btn link" href="/help" data-link>使用说明</a>。</p>'
       + '</main>' + footer();
 
     var titleEl = document.getElementById('f-title');
@@ -877,9 +860,9 @@
       +     '<span>' + (closed ? '已结算 · ' + p.total + ' 票' : '进行中 · ' + p.participants + ' 人已参与') + '</span></div>'
       +   (closed
             ? '<p class="hint" style="margin:0 0 14px">这场表决已经结束，结果页对所有人开放，'
-              + '回声区与讨论区同时开放。</p><a class="btn ghost small" href="/p/' + esc(p.id) + '" data-link>查看结果与回声</a>'
+              + '反方理由与讨论区同时开放。</p><a class="btn ghost small" href="/p/' + esc(p.id) + '" data-link>查看结果与反方理由</a>'
             : '<p class="hint" style="margin:0 0 14px">凭管理码可以提前结束表决。结束后页面转为结果页，'
-              + '票数较少的依据会集中展示。</p>'
+              + '反方理由会全部公开。</p>'
               + (code
                   ? '<div class="code-pill">管理码 ' + esc(code) + '</div>'
                       + '<button class="btn danger-ghost small" id="close-poll" style="margin-top:12px">立即结束这场表决</button>'
@@ -956,7 +939,7 @@
       if (showTags && !res.empty){
         if (res.tie) tag = '<em class="tag tie">持平</em>';
         else if (res.winners.indexOf(i) >= 0) tag = '<em class="tag win">胜出</em>';
-        else if (res.minority.indexOf(i) >= 0) tag = '<em class="tag min">少数派</em>';
+        else if (res.minority.indexOf(i) >= 0) tag = '<em class="tag min">反方</em>';
       }
       var w = p.total ? Math.round(p.counts[i] * 1000 / p.total) / 10 : 0;
       return '<div class="dist-row">'
@@ -979,20 +962,20 @@
     var res = p.result, title, note;
     if (res.empty){
       title = '本次表决未收到投票';
-      note = '没有票数就无法形成结论。可以先让同学打开链接投票，或由发起人延后截止时间。';
+      note = '没有收到投票，因此不形成结论，也不公开理由。可以由发起人延长截止时间，或重新发起一场表决。';
     } else if (res.tie){
-      title = '各方票数持平，本次表决未形成多数';
-      note = '按规则不标注胜出方，下方回声区并列展示各方依据，供大家继续讨论。';
+      title = '各方票数持平，本次未形成多数';
+      note = '按规则不标注胜出方，下方并列展示各方写下的理由，可以继续讨论。';
     } else if (res.winners.length > 1){
-      title = '票数最高方并列，未形成单一结论';
-      note = '两队票数相同，无法判定唯一胜出方。下方回声区展示票数较少一方的依据。';
+      title = '最高票出现并列，未形成单一结论';
+      note = '无法判定唯一胜出方，不标注胜出。下方公开反方理由，供大家继续讨论。';
     } else {
       title = p.options[res.winners[0]] + ' 胜出';
-      note = '获得 ' + p.counts[res.winners[0]] + ' 票，占全部 ' + p.total + ' 票的 '
-        + pct(p.counts[res.winners[0]], p.total) + '% 。结论按多数票生效，回声区只呈现理由，不改变结果。';
+      note = '获得 ' + p.counts[res.winners[0]] + ' 票，共 ' + p.total + ' 票，占 '
+        + pct(p.counts[res.winners[0]], p.total) + '%。结果按多数票生效，下方公开反方理由，公开理由不改变结果。';
     }
-    return '<div class="result"><div class="rings"><span></span><span></span><span></span></div>'
-      + '<div class="result-label">RESULT / 表决结论</div>'
+    return '<div class="result">'
+      + '<div class="result-label">表决结果</div>'
       + '<h2>' + esc(title) + '</h2><p>' + esc(note) + '</p></div>';
   }
 
@@ -1006,20 +989,17 @@
       if (c.replyTo){ (byReason[c.replyTo] = byReason[c.replyTo] || []).push(c); }
     });
 
-    var headTitle = res.tie ? '各方依据，全部展出' : '票数较少一方的理由';
-    var headNote = res.tie
-      ? '这场表决没有形成多数，所以不设结论。以下按时间顺序列出各方写下的依据。'
-      : '这些是票数较少一方写下的全部依据，原样呈现，不做编辑。读完之后可以在下方讨论。';
+    var headTitle = (res.tie ? '各方理由' : '反方理由') + '（' + reasons.length + ' 条）';
+    var headNote = '按提交顺序展示，未做删改';
 
     var items = reasons.map(function(r, i){
       var replies = byReason[r.id] || [];
       return '<div class="echo-card">'
-        + '<span class="idx">' + pad(i + 1) + '</span>'
         + '<p>' + esc(r.reason) + '</p>'
         + '<footer><span>' + esc(r.nickname || '匿名同学') + '</span>'
         +   '<span>·</span><span>' + fmtTime(r.createdAt) + '</span>'
         +   '<span class="opt">' + esc(r.option) + '</span></footer>'
-        + '<div class="echo-actions"><button class="reply-btn" data-reply="' + esc(r.id) + '" data-name="' + esc(r.nickname || '匿名同学') + '">回应这条依据</button></div>'
+        + '<div class="echo-actions"><button class="reply-btn" data-reply="' + esc(r.id) + '" data-name="' + esc(r.nickname || '匿名同学') + '">回应这条理由</button></div>'
         + (replies.length
             ? '<div class="replies">' + replies.map(function(c){
                 return '<div class="reply"><b>' + esc(c.nickname || '匿名同学') + '</b>' + esc(c.content)
@@ -1030,10 +1010,9 @@
     }).join('');
 
     return '<div class="echo">'
-      + '<div class="echo-rings"><span></span><span></span><span></span></div>'
-      + '<div class="echo-head"><div class="echo-eyebrow">ECHO / 少数派回声</div>'
+      + '<div class="echo-head">'
       + '<h2>' + esc(headTitle) + '</h2><p>' + esc(headNote) + '</p></div>'
-      + '<div class="echo-list">' + (items || '<div class="echo-empty">这一方没有留下依据。</div>') + '</div>'
+      + '<div class="echo-list">' + (items || '<div class="echo-empty">这一方没有留下理由。</div>') + '</div>'
       + '</div>';
   }
 
@@ -1073,21 +1052,21 @@
     });
 
     return '<div class="comments">'
-      + '<h2>回声讨论 <span class="count">' + comments.length + '</span></h2>'
-      + '<p class="section-note">围绕结论与上面这些依据继续聊。留言不改变已产生的表决结果。</p>'
+      + '<h2>讨论（' + comments.length + '）</h2>'
+      + '<p class="section-note">可以针对上面的理由继续讨论。</p>'
       + '<form class="comment-form" id="comment-form">'
       +   '<div id="reply-slot"></div>'
-      +   '<textarea id="comment-input" maxlength="300" placeholder="写下你的想法，或回应某一条依据。"></textarea>'
+      +   '<textarea id="comment-input" maxlength="300" placeholder="写下你的想法，或回应某一条理由。"></textarea>'
       +   '<div class="comment-foot">'
       +     '<input type="text" id="comment-nick" class="nick" maxlength="20" placeholder="昵称（选填）" value="' + esc(lsGet('echo:nick') || '') + '">'
       +     '<button class="btn primary small" type="submit">发表留言</button>'
-      +     '<span class="hint">按时间正序展示</span>'
+      +     '<span class="hint" id="comment-count">0 / 300</span>'
       +   '</div>'
       + '</form>'
       + '<div class="comment-list" id="comment-list">'
       +   (roots.length
           ? roots.map(function(c){ return commentNode(c, kids); }).join('')
-          : '<div class="comment-empty">还没有留言，第一条可以是顺着回声继续问下去的问题。</div>')
+          : '<div class="comment-empty">还没有人发言。</div>')
       + '</div></div>';
   }
 
@@ -1103,7 +1082,7 @@
     } else if (p.hasVoted){
       blocks = '<div class="voted-note"><div class="ok">✓</div><div>'
         + '<h3>你已参与本次表决</h3>'
-        + '<p>这台设备对本题只接受一条记录。表决结束后，这里会自动变成结果页，票数较少一方的依据会集中展示。</p>'
+        + '<p>这台设备对本题只接受一条记录。表决结束后，这里会自动变成结果页，反方理由会全部公开。</p>'
         + '</div></div>'
         + distBlock(p, false)
         + '<div class="card"><div class="section-head"><h2>让更多人参与</h2><span>' + remain(p.deadline) + '</span></div>'
@@ -1117,18 +1096,12 @@
       + '<div class="side-card"><h3>议题信息</h3>'
       +   '<dl class="facts">'
       +     '<div><dt>议题编号</dt><dd class="mono">#' + esc(p.id) + '</dd></div>'
-      +     '<div><dt>分类</dt><dd>' + esc(p.category) + '</dd></div>'
-      +     '<div><dt>状态</dt><dd>' + (closed ? '已结算' : '投票中') + '</dd></div>'
-      +     '<div><dt>截止时间</dt><dd>' + fmtFull(p.deadline) + '</dd></div>'
-      +     '<div><dt>已参与</dt><dd data-live="participants">' + p.participants + ' 人</dd></div>'
-      +     '<div><dt>剩余</dt><dd>' + (closed ? '—' : remain(p.deadline)) + '</dd></div>'
+      +     '<div><dt>截止时间</dt><dd>' + fmtFull(p.deadline) + (closed ? '' : '（' + remain(p.deadline) + '）') + '</dd></div>'
+      +     '<div><dt>参与人数</dt><dd data-live="participants">' + p.participants + ' 人</dd></div>'
       +   '</dl>'
       +   '<button class="btn ghost small js-copy-link">复制表决链接</button>'
       +   (mine ? '<a class="btn ghost small" href="/s/' + esc(p.id) + '" data-link style="margin-top:8px">分享与管理</a>' : '')
       + '</div>'
-      + '<div class="notice"><b>一人一票的边界</b>'
-      +   '不注册账号就无法严格校验身份。同一设备对同一议题只接受一条记录，'
-      +   '清除浏览器数据或更换设备可以再次提交。本工具适用于同学之间的信任场景，不做强身份校验。</div>'
       + '</aside>';
 
     app.innerHTML = header('')
@@ -1165,14 +1138,14 @@
 
     return '<div class="card ballot">'
       + '<h2>选择你的立场</h2>'
-      + '<p class="sub">单选。提交前请写下依据，依据会在表决结束后进入回声区。</p>'
+      + '<p class="sub">单选，必须写理由才能提交。理由在投票阶段不公开，表决结束后统一公开。</p>'
       + '<div class="options" id="options">' + options + '</div>'
-      + '<label class="field"><span class="label">你的投票依据 <em class="req">必填</em></span>'
+      + '<label class="field"><span class="label">你的投票理由 <em class="req">必填</em></span>'
       +   '<textarea id="reason" maxlength="500" placeholder="为什么这样选？一两句话说明理由即可。"></textarea>'
       +   '<span class="field-foot"><em class="err" id="reason-err"></em>'
       +   '<span class="counter" id="reason-count">0 / 500</span></span>'
       + '</label>'
-      + '<div class="nick-row"><input type="text" id="nickname" maxlength="20" placeholder="昵称（选填，回声区会显示）" value="' + esc(lsGet('echo:nick') || '') + '"></div>'
+      + '<div class="nick-row"><input type="text" id="nickname" maxlength="20" placeholder="昵称（选填，会随理由公开）" value="' + esc(lsGet('echo:nick') || '') + '"></div>'
       + '<div class="form-actions">'
       +   '<button class="btn primary" id="submit-vote" disabled>提交表决</button>'
       +   '<span class="hint">提交后不可修改，同一设备只能投一次。</span>'
@@ -1206,14 +1179,14 @@
         refreshBtn();
       };
       reasonEl.onblur = function(){
-        if (!reasonEl.value.trim()) errEl.textContent = '请写下你的投票依据';
+        if (!reasonEl.value.trim()) errEl.textContent = '请写下你的投票理由';
       };
 
       submit.onclick = function(){
         var picked = document.querySelector('#options input:checked');
         if (!picked){ toast('请先选择一个选项'); return; }
         var reason = reasonEl.value.trim();
-        if (!reason){ errEl.textContent = '请写下你的投票依据'; return; }
+        if (!reason){ errEl.textContent = '请写下你的投票理由'; return; }
 
         var nick = (document.getElementById('nickname').value || '').trim();
         lsSet('echo:nick', nick);
@@ -1224,7 +1197,7 @@
           optionIndex: +picked.value, reason: reason, nickname: nick, deviceId: deviceId()
         }).then(function(d){
           state.poll = d.poll;
-          toast('投票已记录，感谢你的依据');
+          toast('投票已记录');
           paintPoll();
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }).catch(function(err){
@@ -1244,6 +1217,9 @@
     var cform = document.getElementById('comment-form');
     if (cform){
       paintReplySlot();
+      var cinput = document.getElementById('comment-input');
+      var ccount = document.getElementById('comment-count');
+      if (cinput && ccount) cinput.oninput = function(){ ccount.textContent = cinput.value.length + ' / 300'; };
       cform.onsubmit = function(e){
         e.preventDefault();
         var input = document.getElementById('comment-input');
@@ -1331,6 +1307,7 @@
     var r = parseRoute();
     if (r.name === 'home') pageHome();
     else if (r.name === 'new') pageNew();
+    else if (r.name === 'help') pageHelp();
     else if (r.name === 'share') pageShare(r.id);
     else if (r.name === 'poll') pagePoll(r.id);
     else failPage('页面不存在', '这个地址没有对应的页面，可能是链接输入有误。');
