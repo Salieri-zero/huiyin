@@ -1,0 +1,1343 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f6f4ef">
+<title>回声表决器 · 一条链接组织一场表决</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f4f45'/%3E%3Ccircle cx='9' cy='16' r='2.6' fill='%23f6f4ef'/%3E%3Cpath d='M14 10a8 8 0 0 1 0 12' fill='none' stroke='%23f6f4ef' stroke-width='2' stroke-linecap='round' opacity='.7'/%3E%3Cpath d='M19 6a14 14 0 0 1 0 20' fill='none' stroke='%23f6f4ef' stroke-width='2' stroke-linecap='round' opacity='.4'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#f6f4ef;
+    --paper:#fffefb;
+    --ink:#1b211d;
+    --ink-2:#59635c;
+    --ink-3:#8d958f;
+    --line:#e4e0d7;
+    --line-2:#d5d0c4;
+    --green:#1f4f45;
+    --green-deep:#173d35;
+    --green-soft:#e8efe9;
+    --amber:#a9682a;
+    --amber-ink:#8c5522;
+    --amber-soft:#faf0e2;
+    --radius:18px;
+    --shadow:0 1px 2px rgba(27,33,29,.04),0 18px 40px -28px rgba(27,33,29,.35);
+    --sans:"IBM Plex Sans","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Segoe UI",system-ui,-apple-system,sans-serif;
+    --mono:"SF Mono","JetBrains Mono","Cascadia Mono",Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    font-family:var(--sans);
+    color:var(--ink);
+    background:
+      radial-gradient(1100px 560px at 82% -12%, #edf2ec 0%, rgba(237,242,236,0) 62%),
+      radial-gradient(900px 520px at -8% 4%, #fbefdf 0%, rgba(251,239,223,0) 58%),
+      var(--bg);
+    background-attachment:fixed;
+    line-height:1.65;
+    font-size:16px;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit;text-decoration:none}
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+  input,textarea,select{font:inherit;color:inherit}
+  ::selection{background:#d9e6dd}
+  .wrap{width:min(1060px,calc(100% - 40px));margin:0 auto}
+  .narrow{width:min(760px,calc(100% - 40px));margin:0 auto}
+  .mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+
+  /* ---------- header ---------- */
+  .site-head{position:sticky;top:0;z-index:40;backdrop-filter:blur(14px);background:rgba(246,244,239,.82);border-bottom:1px solid rgba(228,224,215,.75)}
+  .head-inner{display:flex;align-items:center;gap:22px;height:66px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.01em}
+  .brand svg{width:30px;height:30px;color:var(--green);flex:none}
+  .brand b{font-size:17px;display:block;line-height:1.2}
+  .brand small{display:block;font-family:var(--mono);font-size:9.5px;letter-spacing:.22em;color:var(--ink-3);font-weight:500;line-height:1.1;margin-top:1px}
+  .nav{display:flex;gap:4px;margin-left:8px}
+  .nav a{padding:7px 13px;border-radius:999px;font-size:14px;color:var(--ink-2);transition:.18s}
+  .nav a:hover{background:rgba(31,79,69,.06);color:var(--green)}
+  .nav a.on{background:var(--green);color:#fff}
+  .head-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+  .pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--ink-2);border:1px solid var(--line);background:rgba(255,254,251,.7);padding:5px 11px;border-radius:999px}
+  .pill i{width:6px;height:6px;border-radius:50%;background:#7b9c86;display:inline-block}
+  @media (max-width:720px){.nav{display:none}.head-right .pill{display:none}.head-inner{height:58px}}
+
+  /* ---------- hero ---------- */
+  .hero{padding:54px 0 30px;display:grid;grid-template-columns:1.35fr .65fr;gap:36px;align-items:end}
+  .eyebrow{display:inline-flex;align-items:center;gap:9px;font-size:12px;letter-spacing:.16em;color:var(--green);font-weight:600}
+  .eyebrow::before{content:"";width:26px;height:1px;background:var(--green);opacity:.55}
+  .hero h1{font-size:clamp(32px,4.9vw,52px);line-height:1.13;letter-spacing:-.025em;margin:14px 0 16px;font-weight:700}
+  .hero h1 em{font-style:normal;position:relative;white-space:nowrap}
+  .hero h1 em::after{content:"";position:absolute;left:0;right:0;bottom:4px;height:9px;background:linear-gradient(90deg,rgba(169,104,42,.28),rgba(169,104,42,.1));border-radius:3px;z-index:-1}
+  .hero p.lead{max-width:34em;color:var(--ink-2);font-size:15.5px;margin:0 0 24px}
+  .hero-actions{display:flex;gap:10px;flex-wrap:wrap}
+  .hero-side{border-left:1px solid var(--line-2);padding-left:26px;padding-bottom:6px}
+  .hero-side .quote{font-size:13.5px;color:var(--ink-2);line-height:1.8;margin:0}
+  .hero-side .quote b{color:var(--green);font-weight:600}
+  .hero-side .sign{margin-top:10px;font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--ink-3)}
+  @media (max-width:860px){.hero{grid-template-columns:1fr;gap:24px;padding-top:38px}.hero-side{border-left:0;border-top:1px solid var(--line);padding:20px 0 0}}
+
+  /* ---------- buttons ---------- */
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:11px;padding:11px 20px;font-size:14.5px;font-weight:600;line-height:1;transition:.18s;border:1px solid transparent;white-space:nowrap}
+  .btn.primary{background:var(--green);color:#fff;box-shadow:0 8px 18px -12px rgba(31,79,69,.9)}
+  .btn.primary:hover{background:var(--green-deep);transform:translateY(-1px)}
+  .btn.ghost{border-color:var(--line-2);background:rgba(255,254,251,.8);color:var(--ink-2)}
+  .btn.ghost:hover{border-color:#b9c4bc;color:var(--green);background:#fff}
+  .btn.danger-ghost{border-color:#e3cdb4;color:var(--amber-ink);background:#fdf7ee}
+  .btn.danger-ghost:hover{background:#f8ecdb;border-color:#d6b78f}
+  .btn.link{padding:6px 2px;color:var(--green);font-weight:600;border-radius:6px;font-size:14px}
+  .btn.link:hover{opacity:.75}
+  .btn.small{padding:8px 14px;font-size:13px;border-radius:9px}
+  .btn.block{width:100%}
+  .btn:disabled{opacity:.5;cursor:not-allowed;transform:none!important}
+
+  /* ---------- stats strip ---------- */
+  .stats{display:flex;flex-wrap:wrap;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:16px 0;margin-top:6px}
+  .stat{padding:0 30px;border-right:1px solid var(--line)}
+  .stat:first-child{padding-left:0}
+  .stat:last-child{border-right:0}
+  .stat b{display:block;font-family:var(--mono);font-size:24px;font-weight:500;letter-spacing:-.02em;line-height:1.3;font-variant-numeric:tabular-nums}
+  .stat span{font-size:12px;color:var(--ink-3);letter-spacing:.08em}
+  @media (max-width:640px){.stat{padding:0 18px}.stat b{font-size:20px}}
+
+  /* ---------- list ---------- */
+  .list-sec{padding:34px 0 20px}
+  .list-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:18px;flex-wrap:wrap}
+  .list-head h2{font-size:20px;margin:0;letter-spacing:-.01em;font-weight:700}
+  .list-head .sub{font-size:13px;color:var(--ink-3);margin-top:2px}
+  .filter{display:flex;gap:7px;flex-wrap:wrap}
+  .filter button{border:1px solid var(--line);background:rgba(255,254,251,.6);border-radius:999px;padding:6px 14px;font-size:13px;color:var(--ink-2);transition:.18s}
+  .filter button:hover{border-color:var(--line-2);background:#fff}
+  .filter button.on{background:var(--green);border-color:var(--green);color:#fff}
+  .sec-label{display:flex;align-items:center;gap:12px;font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:var(--ink-3);margin:24px 0 14px}
+  .sec-label:first-child{margin-top:0}
+  .sec-label::after{content:"";flex:1;height:1px;background:var(--line)}
+
+  /* ---------- cards ---------- */
+  .cards{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media (max-width:860px){.cards{grid-template-columns:1fr}}
+  .topic-card{position:relative;display:flex;flex-direction:column;gap:12px;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:22px 22px 18px;box-shadow:var(--shadow);transition:.22s;animation:rise .5s cubic-bezier(.2,.7,.3,1) both}
+  .topic-card:hover{transform:translateY(-3px);border-color:#cdd4cd;box-shadow:0 1px 2px rgba(27,33,29,.04),0 26px 46px -30px rgba(27,33,29,.45)}
+  .card-top{display:flex;align-items:center;gap:7px}
+  .card-top time{margin-left:auto;font-size:11.5px;color:var(--ink-3);font-family:var(--mono)}
+  .chip{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:999px;line-height:1.5;letter-spacing:.02em}
+  .chip.cat{background:#f2efe7;color:#6c6656}
+  .chip.status.voting{background:var(--green-soft);color:#21604f}
+  .chip.status.voting i{width:6px;height:6px;border-radius:50%;background:#2e8266;animation:pulse 1.9s infinite}
+  .chip.status.ended{background:#f0eee9;color:#7e7a70}
+  .chip.admin{background:#eef3ef;color:#3c6a56;border:1px solid #d8e4da}
+  .topic-card h3{margin:0;font-size:18.5px;line-height:1.45;letter-spacing:-.012em;font-weight:700}
+  .topic-card p{margin:0;font-size:13.5px;color:var(--ink-2);line-height:1.7;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .mini-bar{display:flex;gap:2px;height:6px;border-radius:3px;overflow:hidden;background:#efeee8}
+  .mini-bar span{display:block;height:100%;border-radius:2px;animation:growX .9s cubic-bezier(.2,.8,.2,1) both}
+  .card-meta{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--ink-3);margin-top:auto;padding-top:4px;flex-wrap:wrap}
+  .card-meta .sep{width:3px;height:3px;border-radius:50%;background:#c8c5bc}
+  .card-meta .view{margin-left:auto;font-weight:600;color:var(--green);display:inline-flex;gap:4px;align-items:center;transition:.18s}
+  .topic-card:hover .card-meta .view{gap:8px}
+  .minority-note{color:var(--amber-ink);font-weight:600}
+  .empty-card{grid-column:1/-1;text-align:center;padding:52px 24px;border:1px dashed var(--line-2);border-radius:var(--radius);background:rgba(255,254,251,.55)}
+  .empty-card h3{margin:12px 0 6px;font-size:17px}
+  .empty-card p{margin:0 0 18px;color:var(--ink-2);font-size:14px}
+  .empty-card .ico{width:44px;height:44px;color:#b7bfb6;margin:0 auto}
+
+  /* ---------- forms ---------- */
+  .back{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--ink-2);margin-bottom:22px;transition:.18s}
+  .back:hover{color:var(--green);gap:9px}
+  .page-title{font-size:clamp(26px,3.4vw,34px);letter-spacing:-.02em;margin:0 0 8px;font-weight:700;line-height:1.3}
+  .page-sub{color:var(--ink-2);font-size:14.5px;margin:0 0 26px}
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:26px}
+  .form{display:flex;flex-direction:column;gap:22px}
+  .field{display:block}
+  .label{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600;margin-bottom:8px;color:var(--ink);flex-wrap:wrap}
+  .label-note{font-style:normal;font-weight:500;font-size:12px;color:var(--ink-3)}
+  .req{font-style:normal;font-size:11px;font-weight:600;color:var(--amber-ink);background:var(--amber-soft);padding:1px 6px;border-radius:4px}
+  input[type=text],input[type=datetime-local],textarea,select{width:100%;border:1px solid var(--line-2);background:#fdfcf9;border-radius:11px;padding:12px 14px;font-size:14.5px;line-height:1.6;transition:.18s;outline:none}
+  input[type=text]:focus,input[type=datetime-local]:focus,textarea:focus,select:focus{border-color:#8aa99a;background:#fff;box-shadow:0 0 0 3px rgba(31,79,69,.09)}
+  textarea{resize:vertical;min-height:96px}
+  input::placeholder,textarea::placeholder{color:#a9aea7}
+  .field-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:6px;min-height:18px}
+  .err{font-style:normal;font-size:12.5px;color:#b04a2c;font-weight:500}
+  .err:empty{display:none}
+  .counter{font-family:var(--mono);font-size:11.5px;color:var(--ink-3);margin-left:auto}
+  .chip-group{display:flex;gap:8px;flex-wrap:wrap}
+  .chip-group button{border:1px solid var(--line);border-radius:9px;padding:7px 15px;font-size:13.5px;color:var(--ink-2);background:#fdfcf9;transition:.18s}
+  .chip-group button:hover{border-color:var(--line-2)}
+  .chip-group button.on{background:var(--green-soft);border-color:#9fb9ab;color:var(--green-deep);font-weight:600}
+  .opt-list{display:flex;flex-direction:column;gap:9px}
+  .opt-item{display:flex;align-items:center;gap:9px}
+  .opt-item .idx{width:20px;text-align:center;font-family:var(--mono);font-size:12px;color:var(--ink-3);flex:none}
+  .opt-item .del{width:34px;height:34px;flex:none;border-radius:9px;color:var(--ink-3);display:grid;place-items:center;transition:.18s;font-size:16px}
+  .opt-item .del:hover{background:#f7e9e4;color:#a94a2e}
+  .opt-item .del:disabled{opacity:.35;cursor:not-allowed}
+  .form-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-top:4px}
+  .hint{font-size:12.5px;color:var(--ink-3);line-height:1.6}
+
+  /* ---------- detail ---------- */
+  .detail{padding:32px 0 10px}
+  .detail-grid{display:grid;grid-template-columns:minmax(0,1.62fr) minmax(0,1fr);gap:26px;align-items:start}
+  @media (max-width:920px){.detail-grid{grid-template-columns:1fr}}
+  .topic-head{animation:rise .45s cubic-bezier(.2,.7,.3,1) both}
+  .topic-head .chips{display:flex;gap:7px;margin-bottom:14px;flex-wrap:wrap}
+  .topic-head h1{font-size:clamp(26px,3.6vw,36px);line-height:1.32;letter-spacing:-.022em;margin:0 0 14px;font-weight:700}
+  .topic-desc{font-size:15px;color:var(--ink-2);line-height:1.85;margin:0 0 16px;white-space:pre-wrap}
+  .topic-meta{display:flex;gap:9px;flex-wrap:wrap;align-items:center;font-size:12.5px;color:var(--ink-3);font-family:var(--mono)}
+  .topic-meta .sep{width:3px;height:3px;border-radius:50%;background:#c8c5bc}
+  .stack{display:flex;flex-direction:column;gap:22px;margin-top:26px}
+
+  .ballot h2{font-size:18px;margin:0 0 4px;letter-spacing:-.01em}
+  .ballot .sub{font-size:13.5px;color:var(--ink-2);margin:0 0 18px}
+  .options{display:flex;flex-direction:column;gap:9px;margin-bottom:20px}
+  .option{position:relative;display:flex;align-items:center;gap:12px;border:1px solid var(--line-2);background:#fdfcf9;border-radius:12px;padding:13px 16px;cursor:pointer;transition:.18s}
+  .option:hover{border-color:#b6c4bb;background:#fff}
+  .option input{position:absolute;opacity:0;pointer-events:none}
+  .option .dot{width:17px;height:17px;border-radius:50%;border:1.5px solid #b9beb7;flex:none;display:grid;place-items:center;transition:.18s;background:#fff}
+  .option .dot::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--green);transform:scale(0);transition:.18s}
+  .option .opt-text{font-size:14.5px;line-height:1.5;padding-right:10px}
+  .option .opt-num{margin-left:auto;font-family:var(--mono);font-size:12px;color:var(--ink-3);white-space:nowrap}
+  .option:has(input:checked){border-color:var(--green);background:var(--green-soft);box-shadow:0 0 0 1px var(--green) inset}
+  .option:has(input:checked) .dot{border-color:var(--green)}
+  .option:has(input:checked) .dot::after{transform:scale(1)}
+  .option:has(input:checked) .opt-text{font-weight:600;color:var(--green-deep)}
+  .nick-row{display:flex;gap:10px;align-items:center;margin-bottom:16px}
+  .nick-row input{max-width:260px}
+
+  .dist{display:flex;flex-direction:column;gap:14px}
+  .dist-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}
+  .dist-name{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;flex-wrap:wrap}
+  .tag{font-style:normal;font-size:10.5px;font-weight:600;padding:1.5px 7px;border-radius:5px;letter-spacing:.04em}
+  .tag.win{background:var(--green-soft);color:#1d5a4a}
+  .tag.min{background:var(--amber-soft);color:var(--amber-ink)}
+  .tag.tie{background:#f0ece2;color:#7a7059}
+  .dist-num{font-family:var(--mono);font-size:12.5px;color:var(--ink-2);white-space:nowrap}
+  .dist-track{height:8px;border-radius:4px;background:#efeee8;overflow:hidden}
+  .dist-fill{height:100%;border-radius:4px;width:var(--w,0%);animation:growX 1s cubic-bezier(.2,.8,.2,1) both}
+  .section-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+  .section-head h2{font-size:18px;margin:0;letter-spacing:-.01em}
+  .section-head span{font-size:12.5px;color:var(--ink-3)}
+
+  .result{position:relative;overflow:hidden;border-radius:var(--radius);border:1px solid #cfdad2;background:linear-gradient(135deg,#f4f8f3,#eaf1ea);padding:26px 28px;box-shadow:var(--shadow);animation:rise .5s cubic-bezier(.2,.7,.3,1) both}
+  .result-label{font-family:var(--mono);font-size:11px;letter-spacing:.18em;color:#4d7263;text-transform:uppercase}
+  .result h2{margin:8px 0 6px;font-size:clamp(24px,3vw,30px);letter-spacing:-.02em;line-height:1.35;color:var(--green-deep)}
+  .result p{margin:0;font-size:13.5px;color:#4f6357;line-height:1.7;position:relative}
+  .result .rings{position:absolute;right:-40px;top:-30px;width:180px;height:180px;opacity:.5;pointer-events:none}
+  .result .rings span{position:absolute;inset:0;margin:auto;border:1px solid #9db8a8;border-radius:50%}
+  .result .rings span:nth-child(1){width:54px;height:54px}
+  .result .rings span:nth-child(2){width:100px;height:100px;opacity:.6}
+  .result .rings span:nth-child(3){width:150px;height:150px;opacity:.35}
+
+  .echo{position:relative;overflow:hidden;border-radius:var(--radius);border:1px solid #ecdcc4;background:linear-gradient(178deg,#fdf7ec,#fbf2e4);padding:26px 28px 24px;box-shadow:var(--shadow);animation:rise .55s cubic-bezier(.2,.7,.3,1) both}
+  .echo-head{position:relative;margin-bottom:20px}
+  .echo-eyebrow{font-family:var(--mono);font-size:10.5px;letter-spacing:.2em;color:#a2713a;font-weight:600}
+  .echo-head h2{margin:7px 0 6px;font-size:21px;letter-spacing:-.015em;color:#5c3d1d;line-height:1.4}
+  .echo-head p{margin:0;font-size:13px;color:#8a6a45;line-height:1.7;max-width:42em}
+  .echo-rings{position:absolute;right:-18px;top:-42px;width:140px;height:140px;pointer-events:none;opacity:.5}
+  .echo-rings span{position:absolute;inset:0;margin:auto;border:1px solid #d9b78b;border-radius:50%}
+  .echo-rings span:nth-child(1){width:36px;height:36px;background:rgba(217,183,139,.25)}
+  .echo-rings span:nth-child(2){width:78px;height:78px;opacity:.6}
+  .echo-rings span:nth-child(3){width:120px;height:120px;opacity:.35}
+  .echo-list{display:flex;flex-direction:column;gap:10px;position:relative}
+  .echo-card{position:relative;background:#fffdf8;border:1px solid #f0e2ce;border-left:3px solid #c99a5f;border-radius:0 12px 12px 0;padding:16px 18px 14px;box-shadow:0 10px 22px -22px rgba(92,61,29,.6)}
+  .echo-card p{margin:0 0 10px;font-size:14.5px;line-height:1.8;color:#3d3428;white-space:pre-wrap;word-break:break-word;padding-right:26px}
+  .echo-card footer{display:flex;align-items:center;gap:8px;font-size:11.5px;color:#a08a6c;font-family:var(--mono);flex-wrap:wrap}
+  .echo-card footer .opt{font-family:var(--sans);background:#f7ecdb;color:#8c6a3c;padding:1px 7px;border-radius:5px;font-size:11px;font-weight:600}
+  .echo-card .idx{position:absolute;right:16px;top:14px;font-family:var(--mono);font-size:11px;color:#d8c3a4;letter-spacing:.1em}
+  .echo-empty{padding:22px;text-align:center;color:#96784f;font-size:13.5px;background:rgba(255,253,248,.6);border:1px dashed #e6d3b6;border-radius:12px}
+  .echo-actions{margin-top:8px}
+  .reply-btn{font-size:11.5px;color:#a2713a;font-weight:600}
+  .reply-btn:hover{opacity:.7}
+  .replies{margin-top:10px;padding-left:12px;border-left:2px solid #efe0c8;display:flex;flex-direction:column;gap:8px}
+  .reply{background:#fbf6ec;border-radius:8px;padding:8px 10px;font-size:12.5px;line-height:1.7;color:#5c5347;word-break:break-word}
+  .reply b{font-size:12px;color:#8a6a45;margin-right:6px}
+  .reply time{font-family:var(--mono);font-size:10.5px;color:#b09b7c;margin-left:6px}
+
+  .comments h2{font-size:18px;margin:0 0 2px;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
+  .comments h2 .count{font-family:var(--mono);font-size:12px;font-weight:500;color:var(--ink-3);background:#f2efe7;padding:1px 7px;border-radius:5px}
+  .section-note{font-size:13px;color:var(--ink-3);margin:0 0 16px}
+  .comment-form{display:flex;flex-direction:column;gap:10px;padding-bottom:20px;border-bottom:1px solid var(--line);margin-bottom:18px}
+  .comment-foot{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .comment-foot .nick{max-width:190px}
+  .reply-chip{display:inline-flex;align-items:center;gap:8px;background:var(--green-soft);color:var(--green-deep);border-radius:999px;padding:5px 12px;font-size:12.5px}
+  .reply-chip button{color:#5d7d6f;font-size:12px;text-decoration:underline}
+  .comment-list{display:flex;flex-direction:column;gap:16px}
+  .comment{display:flex;gap:11px}
+  .avatar{width:32px;height:32px;flex:none;border-radius:50%;background:#e9efe9;color:#4c7364;display:grid;place-items:center;font-size:12px;font-weight:600;border:1px solid #dde7de}
+  .comment-body{min-width:0;flex:1}
+  .comment-top{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+  .comment-top b{font-size:13px;font-weight:600}
+  .comment-top time{font-size:11px;color:var(--ink-3);font-family:var(--mono)}
+  .comment-body p{margin:2px 0 0;font-size:13.8px;line-height:1.75;color:#3b423c;word-break:break-word;white-space:pre-wrap}
+  .comment-empty{font-size:13px;color:var(--ink-3);padding:18px 0 2px}
+
+  .side{display:flex;flex-direction:column;gap:16px;position:sticky;top:86px}
+  @media (max-width:920px){.side{position:static}}
+  .side-card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow)}
+  .side-card h3{font-size:11px;letter-spacing:.16em;color:var(--ink-3);font-weight:600;margin:0 0 14px;font-family:var(--mono);text-transform:uppercase}
+  .facts{display:flex;flex-direction:column;gap:11px;margin:0}
+  .facts div{display:flex;justify-content:space-between;gap:12px;font-size:13px}
+  .facts dt{color:var(--ink-3);margin:0}
+  .facts dd{margin:0;text-align:right;font-weight:500;color:var(--ink)}
+  .side-card .btn{width:100%;margin-top:14px}
+  .side-card .hint{margin:10px 0 0;text-align:center}
+  .notice{border:1px solid #e8ddce;background:rgba(253,247,239,.7);border-radius:14px;padding:16px 18px;font-size:12px;line-height:1.75;color:#8a7357}
+  .notice b{display:block;color:#6f5334;font-size:12.5px;margin-bottom:4px}
+
+  .voted-note{display:flex;gap:14px;align-items:flex-start;border:1px solid #cfdad2;background:linear-gradient(135deg,#f4f8f3,#edf3ed);border-radius:14px;padding:18px 20px;animation:rise .4s ease both}
+  .voted-note .ok{width:26px;height:26px;flex:none;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;font-size:13px;margin-top:2px}
+  .voted-note h3{margin:0 0 3px;font-size:14.5px}
+  .voted-note p{margin:0;font-size:13px;color:var(--ink-2);line-height:1.7}
+
+  /* ---------- share ---------- */
+  .share-grid{display:grid;grid-template-columns:minmax(0,1fr) 208px;gap:24px;align-items:start}
+  @media (max-width:760px){.share-grid{grid-template-columns:1fr}.qr-block{order:-1}}
+  .link-box{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .link-box input{flex:1;min-width:190px;font-family:var(--mono);font-size:13px;background:#fbfaf6}
+  .qr-box{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;width:188px;height:188px;display:grid;place-items:center}
+  .qr-box svg{width:100%;height:100%;display:block}
+  .qr-cap{font-size:11.5px;color:var(--ink-3);text-align:center;margin-top:8px;line-height:1.6}
+  .group-text{background:#fbfaf6;border:1px dashed var(--line-2);border-radius:12px;padding:14px 16px;font-size:13px;line-height:1.85;white-space:pre-wrap;color:var(--ink-2);word-break:break-all;margin:0 0 12px}
+  .share-step{display:flex;gap:10px;font-size:13px;color:var(--ink-2);line-height:1.7;margin:0 0 8px}
+  .share-step i{flex:none;width:20px;height:20px;border-radius:50%;background:var(--green-soft);color:var(--green);font-style:normal;font-size:11.5px;font-weight:700;display:grid;place-items:center;margin-top:1px}
+  .admin-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .admin-row input{flex:1;min-width:120px;font-family:var(--mono);letter-spacing:.16em;text-transform:uppercase}
+  .code-pill{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:15px;letter-spacing:.18em;background:#f2f6f2;border:1px dashed #bccfc2;border-radius:10px;padding:8px 14px;color:var(--green-deep)}
+
+  .site-foot{border-top:1px solid var(--line);margin-top:56px;padding:28px 0 40px}
+  .foot-inner{display:flex;align-items:flex-start;gap:20px;flex-wrap:wrap}
+  .foot-inner p{margin:0;font-size:12.5px;color:var(--ink-3);line-height:1.8}
+  .foot-inner .fine{font-size:11.5px;color:#9aa098;max-width:56ch}
+  .foot-inner .btn{margin-left:auto;font-size:12.5px;color:var(--ink-3)}
+  .foot-inner .btn:hover{color:var(--amber-ink)}
+
+  .loading{padding:60px 0;text-align:center;color:var(--ink-3);font-size:14px}
+  .fail-box{margin:40px auto;max-width:520px;text-align:center;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:40px 28px;box-shadow:var(--shadow)}
+  .fail-box h1{font-size:21px;margin:14px 0 8px}
+  .fail-box p{color:var(--ink-2);font-size:13.5px;margin:0 0 20px;line-height:1.8}
+  .fail-box .ico{width:46px;height:46px;margin:0 auto;color:#c9a97e}
+
+  #toast{position:fixed;left:50%;bottom:34px;transform:translate(-50%,16px);background:#1f2723;color:#f6f4ef;padding:11px 20px;border-radius:999px;font-size:13.5px;opacity:0;pointer-events:none;transition:.28s;z-index:80;box-shadow:0 18px 34px -18px rgba(0,0,0,.7);max-width:calc(100% - 40px);text-align:center}
+  #toast.show{opacity:1;transform:translate(-50%,0)}
+
+  @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  @keyframes growX{from{width:0}to{width:var(--w,100%)}}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(46,130,102,.5)}70%{box-shadow:0 0 0 6px rgba(46,130,102,0)}100%{box-shadow:0 0 0 0 rgba(46,130,102,0)}}
+  @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<noscript><p style="padding:40px;text-align:center">本页面需要启用 JavaScript 才能使用。</p></noscript>
+<script src="/vendor/qrcode.js"></script>
+<script>
+(function(){
+  'use strict';
+
+  var CATS = ['活动', '经费', '制度', '选题'];
+  var COLORS = ['#2f5d50', '#b0712f', '#7b8f6b', '#8a7ba0', '#5d7d92', '#a98c5d'];
+  var app = document.getElementById('app');
+  var toastEl = document.getElementById('toast');
+
+  var state = {
+    cat: '全部',
+    feed: null,
+    poll: null,
+    reply: null,
+    timer: null,
+    draftOptions: ['', ''],
+    draftCategory: '活动',
+    toastTimer: null
+  };
+
+  /* ---------------- 基础工具 ---------------- */
+  function esc(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function pad(n){ return n < 10 ? '0' + n : '' + n; }
+  function fmtTime(ts){
+    var d = new Date(ts);
+    return pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+  function fmtFull(ts){
+    var d = new Date(ts);
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+  function localInput(ts){
+    var d = new Date(ts);
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+  function remain(ts){
+    var diff = ts - Date.now();
+    if (diff <= 0) return '已到截止时间';
+    var m = Math.round(diff / 60000);
+    if (m < 60) return '还剩 ' + Math.max(m, 1) + ' 分钟';
+    var h = Math.round(m / 60);
+    if (h < 24) return '还剩 ' + h + ' 小时';
+    return '还剩 ' + Math.round(h / 24) + ' 天';
+  }
+  function pct(a, b){ return b ? Math.round(a * 1000 / b) / 10 : 0; }
+  function rid(n){
+    var s = '', chars = 'abcdefghijkmnpqrstuvwxyz23456789';
+    for (var i = 0; i < n; i++) s += chars.charAt(Math.floor(Math.random() * chars.length));
+    return s;
+  }
+  function color(i){ return COLORS[i % COLORS.length]; }
+
+  function lsGet(k){ try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v){ try { localStorage.setItem(k, v); } catch (e) {} }
+
+  function deviceId(){
+    var d = lsGet('echo:device');
+    if (!d) { d = 'd' + rid(14); lsSet('echo:device', d); }
+    return d;
+  }
+  function mineList(){
+    try { var v = JSON.parse(lsGet('echo:mine') || '[]'); return v instanceof Array ? v : []; }
+    catch (e) { return []; }
+  }
+  function saveMine(item){
+    var list = mineList().filter(function(x){ return x.id !== item.id; });
+    list.unshift(item);
+    lsSet('echo:mine', JSON.stringify(list.slice(0, 40)));
+  }
+  function mineItem(id){
+    var found = mineList().filter(function(x){ return x.id === id; });
+    return found.length ? found[0] : null;
+  }
+
+  function toast(msg){
+    toastEl.textContent = msg;
+    toastEl.className = 'show';
+    clearTimeout(state.toastTimer);
+    state.toastTimer = setTimeout(function(){ toastEl.className = ''; }, 2400);
+  }
+
+  function copyText(text, okMsg){
+    function fallback(){
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      toast(ok ? okMsg : '复制失败，请长按链接手动复制');
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext){
+      navigator.clipboard.writeText(text).then(function(){ toast(okMsg); }, fallback);
+    } else {
+      fallback();
+    }
+  }
+
+  /* ---------------- 接口 ---------------- */
+  function api(path, body){
+    var opts = { headers: { 'Content-Type': 'application/json' }, cache: 'no-store' };
+    if (body !== undefined){
+      opts.method = 'POST';
+      opts.body = JSON.stringify(body);
+    }
+    return fetch(path, opts).then(function(res){
+      return res.text().then(function(text){
+        var data = {};
+        try { data = text ? JSON.parse(text) : {}; } catch (e) { data = { ok: false, message: '服务返回异常' }; }
+        if (!res.ok || data.ok === false){
+          var err = new Error(data.message || '请求失败（' + res.status + '）');
+          err.status = res.status;
+          err.code = data.code;
+          throw err;
+        }
+        return data;
+      });
+    }, function(){
+      var err = new Error('无法连接服务器，请检查网络或确认服务仍在运行');
+      err.status = 0;
+      throw err;
+    });
+  }
+
+  /* ---------------- 路由 ---------------- */
+  function parseRoute(){
+    var path = location.pathname.replace(/\/+$/, '');
+    if (!path) path = '/';
+    var m;
+    if (path === '/') return { name: 'home' };
+    if (path === '/new') return { name: 'new' };
+    if ((m = path.match(/^\/s\/([A-Za-z0-9]+)$/))) return { name: 'share', id: m[1] };
+    if ((m = path.match(/^\/p\/([A-Za-z0-9]+)$/))) return { name: 'poll', id: m[1] };
+    return { name: 'fail' };
+  }
+  function go(path, replace){
+    if (replace) history.replaceState({}, '', path);
+    else history.pushState({}, '', path);
+    render();
+    window.scrollTo(0, 0);
+  }
+
+  document.addEventListener('click', function(e){
+    var el = e.target;
+    while (el && el !== document.body){
+      if (el.tagName === 'A' && el.getAttribute('data-link') !== null){
+        var href = el.getAttribute('href');
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return;
+        if (href && href.charAt(0) === '/'){
+          e.preventDefault();
+          go(href);
+        }
+        return;
+      }
+      el = el.parentNode;
+    }
+  });
+
+  window.addEventListener('popstate', function(){ render(); });
+
+  /* ---------------- 公共片段 ---------------- */
+  var LOGO = '<svg viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="8" fill="currentColor"/>'
+    + '<circle cx="9" cy="16" r="2.6" fill="#f6f4ef"/>'
+    + '<path d="M14 10a8 8 0 0 1 0 12" stroke="#f6f4ef" stroke-width="2" stroke-linecap="round" opacity=".72"/>'
+    + '<path d="M19 6a14 14 0 0 1 0 20" stroke="#f6f4ef" stroke-width="2" stroke-linecap="round" opacity=".42"/></svg>';
+
+  function header(active){
+    return '<header class="site-head"><div class="wrap head-inner">'
+      + '<a class="brand" href="/" data-link>' + LOGO + '<span><b>回声表决器</b><small>ECHO VOTE</small></span></a>'
+      + '<nav class="nav">'
+      + '<a href="/" data-link' + (active === 'home' ? ' class="on"' : '') + '>首页</a>'
+      + '<a href="/new" data-link' + (active === 'new' ? ' class="on"' : '') + '>发起表决</a>'
+      + '</nav>'
+      + '<div class="head-right"><span class="pill"><i></i>一条链接 · 票数合并</span></div>'
+      + '</div></header>';
+  }
+
+  function footer(){
+    return '<footer class="site-foot"><div class="wrap foot-inner">'
+      + '<div><p>回声表决器 · 用于班级、社团等学生组织内部议题的理性讨论</p>'
+      + '<p class="fine">表决结果按多数票生效，回声区只呈现理由，不改变结论。链接不携带身份信息，'
+      + '同一设备对同一议题只接受一条投票记录；清除浏览器数据或更换设备可以再次提交，'
+      + '本工具不做强身份校验，适用于同学之间的信任场景。请勿用于敏感或对立性话题。</p></div>'
+      + '<a class="btn link" href="/new" data-link>发起一场表决 →</a>'
+      + '</div></footer>';
+  }
+
+  function statusChip(p){
+    if (p.status === 'closed') return '<span class="chip status ended">已结算</span>';
+    return '<span class="chip status voting"><i></i>投票中</span>';
+  }
+
+  function failPage(title, message, showHome){
+    app.innerHTML = header('') + '<main class="wrap"><div class="fail-box">'
+      + '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">'
+      + '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.6 2.6 0 1 1 3.6 2.4c-.7.4-1.1 1-1.1 1.8"/><circle cx="12" cy="17" r=".8" fill="currentColor" stroke="none"/></svg>'
+      + '<h1>' + esc(title) + '</h1><p>' + esc(message) + '</p>'
+      + (showHome === false ? '' : '<a class="btn primary" href="/" data-link>回到首页</a>')
+      + '</div></main>' + footer();
+  }
+
+  /* ---------------- 首页 ---------------- */
+  function pageHome(){
+    app.innerHTML = header('home')
+      + '<main class="wrap">'
+      + '<section class="hero">'
+      +   '<div>'
+      +     '<span class="eyebrow">共享链接表决</span>'
+      +     '<h1>一条链接，<br>组织一场<em>有回声</em>的表决</h1>'
+      +     '<p class="lead">填好议题与选项，生成一条链接发到班级群。大家点开就能投票，票数实时合并；'
+      +     '表决结束后先看结论，再把少数派的全部理由摆到台面上。</p>'
+      +     '<div class="hero-actions">'
+      +       '<a class="btn primary" href="/new" data-link>发起一场表决</a>'
+      +       '<a class="btn ghost" href="#recent" data-link>看看近期议题</a>'
+      +     '</div>'
+      +   '</div>'
+      +   '<aside class="hero-side">'
+      +     '<p class="quote">多数票决定结论，<b>少数派的理由不被跳过</b>。<br>'
+      +     '结论是一句话，回声是这句话为什么没能说服所有人。</p>'
+      +     '<div class="sign">MAJORITY DECIDES / MINORITY SPEAKS</div>'
+      +   '</aside>'
+      + '</section>'
+      + '<div class="stats" id="stats">'
+      +   '<div class="stat"><b>—</b><span>进行中</span></div>'
+      +   '<div class="stat"><b>—</b><span>已结算</span></div>'
+      +   '<div class="stat"><b>—</b><span>累计参与</span></div>'
+      + '</div>'
+      + '<section class="list-sec" id="recent">'
+      +   '<div class="list-head"><div><h2>近期议题</h2>'
+      +     '<div class="sub">点开任意一场查看票数；已结算的议题会展示少数派回声</div></div>'
+      +     '<div class="filter" id="filters"></div>'
+      +   '</div>'
+      +   '<div id="home-body"><div class="loading">正在加载议题…</div></div>'
+      + '</section>'
+      + '</main>' + footer();
+
+    paintFilters();
+    api('/api/polls').then(function(d){
+      state.feed = d;
+      paintHome();
+    }).catch(function(e){
+      var box = document.getElementById('home-body');
+      if (box) box.innerHTML = '<div class="empty-card"><h3>议题没能加载出来</h3><p>' + esc(e.message) + '</p>'
+        + '<button class="btn primary" id="reload">重新加载</button></div>';
+      var btn = document.getElementById('reload');
+      if (btn) btn.onclick = function(){ pageHome(); };
+    });
+  }
+
+  function paintFilters(){
+    var box = document.getElementById('filters');
+    if (!box) return;
+    var cats = ['全部'].concat(CATS);
+    box.innerHTML = cats.map(function(c){
+      return '<button type="button" data-cat="' + esc(c) + '"' + (state.cat === c ? ' class="on"' : '') + '>' + esc(c) + '</button>';
+    }).join('');
+    Array.prototype.forEach.call(box.querySelectorAll('button'), function(btn){
+      btn.onclick = function(){
+        state.cat = btn.getAttribute('data-cat');
+        paintFilters();
+        paintHome();
+      };
+    });
+  }
+
+  function paintHome(){
+    if (!state.feed) return;
+    var body = document.getElementById('home-body');
+    if (!body) return;
+
+    var stats = state.feed.summary || { voting: 0, closed: 0, participants: 0 };
+    var statsBox = document.getElementById('stats');
+    if (statsBox){
+      statsBox.innerHTML = ''
+        + '<div class="stat"><b>' + stats.voting + '</b><span>进行中</span></div>'
+        + '<div class="stat"><b>' + stats.closed + '</b><span>已结算</span></div>'
+        + '<div class="stat"><b>' + stats.participants + '</b><span>累计参与</span></div>';
+    }
+
+    var all = state.feed.polls || [];
+    var mine = {};
+    mineList().forEach(function(m){ mine[m.id] = m; });
+
+    var list = all.filter(function(p){ return state.cat === '全部' || p.category === state.cat; });
+    var own = list.filter(function(p){ return mine[p.id]; });
+    var rest = list.filter(function(p){ return !mine[p.id]; });
+
+    var html = '';
+    if (own.length){
+      html += '<div class="sec-label">我发起的</div><div class="cards">' + own.map(function(p){ return card(p, true); }).join('') + '</div>';
+    }
+    html += '<div class="sec-label">' + (own.length ? '全部议题' : '议题列表') + '</div>';
+    if (rest.length){
+      html += '<div class="cards">' + rest.map(function(p){ return card(p, false); }).join('') + '</div>';
+    } else {
+      html += '<div class="empty-card">'
+        + '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="12" cy="12" r="9"/><path d="M9 12h6M12 9v6"/></svg>'
+        + '<h3>' + (state.cat === '全部' ? '还没有议题' : '这个分类下还没有议题') + '</h3>'
+        + '<p>发起一场表决，把链接发到群里，票数会汇到同一份数据里。</p>'
+        + '<a class="btn primary" href="/new" data-link>发起一场表决</a></div>';
+    }
+    body.innerHTML = html;
+  }
+
+  function card(p, isMine){
+    var bars = p.counts.map(function(c, i){
+      var w = p.total ? (c * 100 / p.total) : 0;
+      return '<span style="width:' + w + '%;background:' + color(i) + ';--w:' + w + '%"></span>';
+    }).join('');
+    var note = '';
+    if (p.status === 'closed' && !p.result.empty){
+      note = p.result.tie
+        ? '<span class="minority-note">票数持平</span>'
+        : '<span class="minority-note">回声已出示</span>';
+    }
+    return '<a class="topic-card" href="/p/' + esc(p.id) + '" data-link>'
+      + '<div class="card-top">'
+      +   '<span class="chip cat">' + esc(p.category) + '</span>'
+      +   statusChip(p)
+      +   (isMine ? '<span class="chip admin">我发起</span>' : '')
+      +   '<time>' + (p.status === 'closed' ? fmtTime(p.deadline) + ' 截止' : remain(p.deadline)) + '</time>'
+      + '</div>'
+      + '<h3>' + esc(p.title) + '</h3>'
+      + (p.description ? '<p>' + esc(p.description) + '</p>' : '')
+      + '<div class="mini-bar">' + bars + '</div>'
+      + '<div class="card-meta">'
+      +   '<span class="mono">#' + esc(p.id) + '</span><span class="sep"></span>'
+      +   '<span>' + p.participants + ' 人已参与</span>'
+      +   (note ? '<span class="sep"></span>' + note : '')
+      +   '<span class="view">进入表决 →</span>'
+      + '</div>'
+      + '</a>';
+  }
+
+  /* ---------------- 创建议题 ---------------- */
+  function pageNew(){
+    state.draftOptions = ['', ''];
+    state.draftCategory = '活动';
+
+    app.innerHTML = header('new')
+      + '<main class="narrow" style="padding:32px 0 10px">'
+      + '<a class="back" href="/" data-link>← 返回首页</a>'
+      + '<h1 class="page-title">发起一场表决</h1>'
+      + '<p class="page-sub">填好议题与选项，提交后会生成一条表决链接。把它粘到班级群里，大家点开就能投票，票数自动合并。</p>'
+      + '<div class="card"><form class="form" id="new-form">'
+      +   '<label class="field"><span class="label">议题标题 <em class="req">必填</em></span>'
+      +     '<input type="text" id="f-title" maxlength="80" placeholder="例如：元旦班级活动定在哪里？">'
+      +     '<span class="field-foot"><em class="err" id="e-title"></em><span class="counter" id="c-title">0 / 80</span></span>'
+      +   '</label>'
+      +   '<label class="field"><span class="label">背景说明 <span class="label-note">选填，写清楚约束条件</span></span>'
+      +     '<textarea id="f-desc" maxlength="800" placeholder="为什么现在要定这件事？预算、时间、人数等需要考虑的条件。"></textarea>'
+      +     '<span class="field-foot"><em class="err" id="e-desc"></em><span class="counter" id="c-desc">0 / 800</span></span>'
+      +   '</label>'
+      +   '<div class="field"><span class="label">议题分类</span>'
+      +     '<div class="chip-group" id="f-cats">'
+      +       CATS.map(function(c){
+              return '<button type="button" data-cat="' + c + '"' + (c === '活动' ? ' class="on"' : '') + '>' + c + '</button>';
+            }).join('')
+      +     '</div>'
+      +   '</div>'
+      +   '<div class="field"><span class="label">选项 <em class="req">至少两项</em><span class="label-note">最多八项</span></span>'
+      +     '<div class="opt-list" id="opt-list"></div>'
+      +     '<span class="field-foot"><button type="button" class="btn link" id="add-opt">+ 添加选项</button><em class="err" id="e-opt"></em></span>'
+      +   '</div>'
+      +   '<label class="field"><span class="label">投票截止时间 <em class="req">必填</em></span>'
+      +     '<input type="datetime-local" id="f-deadline">'
+      +     '<span class="field-foot"><em class="err" id="e-deadline"></em><span class="counter">到点自动结算</span></span>'
+      +   '</label>'
+      +   '<div class="form-actions">'
+      +     '<button type="submit" class="btn primary" id="submit-new">生成表决链接</button>'
+      +     '<span class="hint">生成后会展示链接与二维码，并给你一个发起人管理码，用来提前结束表决。</span>'
+      +   '</div>'
+      + '</form></div>'
+      + '<div class="notice" style="margin-top:18px"><b>一人一票的边界</b>'
+      + '不注册账号就无法严格校验身份。本工具给每台设备生成一个随机标识，同一设备对同一议题只接受一条记录；'
+      + '清除浏览器数据或换设备可以再次提交，适用于同学之间的信任场景。</div>'
+      + '</main>' + footer();
+
+    var titleEl = document.getElementById('f-title');
+    var descEl = document.getElementById('f-desc');
+    var deadlineEl = document.getElementById('f-deadline');
+
+    deadlineEl.value = localInput(Date.now() + 24 * 3600 * 1000);
+    deadlineEl.min = localInput(Date.now());
+
+    titleEl.oninput = function(){
+      document.getElementById('c-title').textContent = titleEl.value.length + ' / 80';
+      document.getElementById('e-title').textContent = '';
+    };
+    descEl.oninput = function(){
+      document.getElementById('c-desc').textContent = descEl.value.length + ' / 800';
+    };
+
+    Array.prototype.forEach.call(document.querySelectorAll('#f-cats button'), function(btn){
+      btn.onclick = function(){
+        state.draftCategory = btn.getAttribute('data-cat');
+        Array.prototype.forEach.call(document.querySelectorAll('#f-cats button'), function(b){
+          b.className = b === btn ? 'on' : '';
+        });
+      };
+    });
+
+    paintOptions();
+
+    document.getElementById('add-opt').onclick = function(){
+      if (state.draftOptions.length >= 8){
+        document.getElementById('e-opt').textContent = '最多八个选项';
+        return;
+      }
+      state.draftOptions.push('');
+      paintOptions();
+      var inputs = document.querySelectorAll('#opt-list input');
+      if (inputs.length) inputs[inputs.length - 1].focus();
+    };
+
+    document.getElementById('new-form').onsubmit = function(e){
+      e.preventDefault();
+      submitNew();
+    };
+  }
+
+  function paintOptions(){
+    var box = document.getElementById('opt-list');
+    box.innerHTML = state.draftOptions.map(function(val, i){
+      return '<div class="opt-item">'
+        + '<span class="idx">' + (i + 1) + '</span>'
+        + '<input type="text" maxlength="60" data-idx="' + i + '" value="' + esc(val) + '" placeholder="选项 ' + (i + 1) + '">'
+        + '<button type="button" class="del" data-del="' + i + '"' + (state.draftOptions.length <= 2 ? ' disabled' : '') + '>✕</button>'
+        + '</div>';
+    }).join('');
+
+    Array.prototype.forEach.call(box.querySelectorAll('input'), function(input){
+      input.oninput = function(){ state.draftOptions[+input.getAttribute('data-idx')] = input.value; };
+    });
+    Array.prototype.forEach.call(box.querySelectorAll('.del'), function(btn){
+      btn.onclick = function(){
+        if (state.draftOptions.length <= 2) return;
+        state.draftOptions.splice(+btn.getAttribute('data-del'), 1);
+        paintOptions();
+      };
+    });
+  }
+
+  function submitNew(){
+    var title = document.getElementById('f-title').value.trim();
+    var desc = document.getElementById('f-desc').value.trim();
+    var deadline = new Date(document.getElementById('f-deadline').value).getTime();
+    var options = state.draftOptions.map(function(o){ return o.trim(); }).filter(function(o){ return o; });
+
+    document.getElementById('e-title').textContent = '';
+    document.getElementById('e-opt').textContent = '';
+    document.getElementById('e-deadline').textContent = '';
+
+    var bad = false;
+    if (!title){ document.getElementById('e-title').textContent = '请填写议题标题'; bad = true; }
+    if (options.length < 2){ document.getElementById('e-opt').textContent = '至少填写两个选项'; bad = true; }
+    if (!deadline || isNaN(deadline) || deadline <= Date.now()){
+      document.getElementById('e-deadline').textContent = '截止时间需要晚于当前时间'; bad = true;
+    }
+    if (bad) return;
+
+    var btn = document.getElementById('submit-new');
+    btn.disabled = true;
+    btn.textContent = '正在生成…';
+
+    api('/api/polls', {
+      title: title, description: desc, options: options,
+      category: state.draftCategory, deadline: deadline
+    }).then(function(d){
+      saveMine({
+        id: d.poll.id, adminCode: d.adminCode, title: d.poll.title,
+        category: d.poll.category, createdAt: Date.now()
+      });
+      toast('表决已创建，链接已生成');
+      go('/s/' + d.poll.id);
+    }).catch(function(err){
+      btn.disabled = false;
+      btn.textContent = '生成表决链接';
+      toast(err.message);
+    });
+  }
+
+  /* ---------------- 分享页 ---------------- */
+  function pageShare(id){
+    app.innerHTML = header('')
+      + '<main class="narrow" style="padding:32px 0 10px">'
+      + '<a class="back" href="/" data-link>← 返回首页</a>'
+      + '<div class="loading">正在生成分享信息…</div></main>' + footer();
+
+    api('/api/polls/' + id).then(function(d){
+      paintShare(d.poll);
+    }).catch(function(err){
+      failPage('链接已失效', err.status === 404 ? '这场表决不存在，可能编号有误或议题已被删除。' : err.message);
+    });
+  }
+
+  function paintShare(p){
+    var link = location.origin + '/p/' + p.id;
+    var mine = mineItem(p.id);
+    var code = mine ? mine.adminCode : '';
+    var closed = p.status === 'closed';
+
+    var groupText = '【班级表决】' + p.title + '\n'
+      + '截止：' + fmtFull(p.deadline) + '\n'
+      + '点开链接，选一个立场并写下理由，一人一票：\n' + link;
+
+    app.innerHTML = header('')
+      + '<main class="narrow" style="padding:32px 0 10px">'
+      + '<a class="back" href="/" data-link>← 返回首页</a>'
+      + '<h1 class="page-title">' + (closed ? '表决已结束' : '表决链接已生成') + '</h1>'
+      + '<p class="page-sub">把下面的链接粘到班级群或社团群，同学点开就能投。票数会合并到同一份数据里，你刷新页面看到的是最新进度。</p>'
+
+      + '<div class="card">'
+      +   '<div class="share-grid">'
+      +     '<div>'
+      +       '<div class="label">表决链接</div>'
+      +       '<div class="link-box">'
+      +         '<input type="text" id="share-link" readonly value="' + esc(link) + '">'
+      +         '<button class="btn primary small" id="copy-link">复制链接</button>'
+      +       '</div>'
+      +       '<div class="label" style="margin-top:20px">群内发送文案</div>'
+      +       '<pre class="group-text" id="group-text">' + esc(groupText) + '</pre>'
+      +       '<div class="form-actions">'
+      +         '<button class="btn ghost small" id="copy-text">复制文案</button>'
+      +         '<a class="btn primary small" href="/p/' + esc(p.id) + '" data-link>进入表决 →</a>'
+      +       '</div>'
+      +     '</div>'
+      +     '<div class="qr-block"><div class="qr-box" id="qr"></div>'
+      +       '<div class="qr-cap">手机扫码进入投票<br>投屏或线下场景可直接扫</div></div>'
+      +   '</div>'
+      + '</div>'
+
+      + '<div class="card" style="margin-top:18px">'
+      +   '<div class="section-head" style="margin-bottom:12px"><h2>发起人操作</h2>'
+      +     '<span>' + (closed ? '已结算 · ' + p.total + ' 票' : '进行中 · ' + p.participants + ' 人已参与') + '</span></div>'
+      +   (closed
+            ? '<p class="hint" style="margin:0 0 14px">这场表决已经结束，结果页对所有人开放，'
+              + '回声区与讨论区同时开放。</p><a class="btn ghost small" href="/p/' + esc(p.id) + '" data-link>查看结果与回声</a>'
+            : '<p class="hint" style="margin:0 0 14px">凭管理码可以提前结束表决。结束后页面转为结果页，'
+              + '票数较少的依据会集中展示。</p>'
+              + (code
+                  ? '<div class="code-pill">管理码 ' + esc(code) + '</div>'
+                      + '<button class="btn danger-ghost small" id="close-poll" style="margin-top:12px">立即结束这场表决</button>'
+                  : '<div class="admin-row"><input type="text" id="admin-code" maxlength="6" placeholder="管理码">'
+                      + '<button class="btn danger-ghost small" id="close-poll">结束表决</button></div>')
+          )
+      + '</div>'
+      + '</main>' + footer();
+
+    /* 二维码 */
+    var qrBox = document.getElementById('qr');
+    try {
+      var qr = qrcode(0, 'M');
+      qr.addData(link);
+      qr.make();
+      qrBox.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true, alt: '表决链接二维码' });
+    } catch (e) {
+      qrBox.innerHTML = '<span class="hint">二维码生成失败，请直接复制链接</span>';
+    }
+
+    document.getElementById('copy-link').onclick = function(){
+      copyText(link, '链接已复制，可以粘贴到群里了');
+    };
+    document.getElementById('copy-text').onclick = function(){
+      copyText(groupText, '群内文案已复制');
+    };
+
+    var closeBtn = document.getElementById('close-poll');
+    if (closeBtn){
+      closeBtn.onclick = function(){
+        var input = document.getElementById('admin-code');
+        var used = input ? input.value.trim() : code;
+        if (!used){ toast('请先填写管理码'); return; }
+        closeBtn.disabled = true;
+        closeBtn.textContent = '正在结束…';
+        api('/api/polls/' + p.id + '/close', { adminCode: used }).then(function(d){
+          var m = mineItem(p.id) || { id: p.id, adminCode: used, title: p.title, category: p.category, createdAt: Date.now() };
+          m.adminCode = used;
+          saveMine(m);
+          toast('表决已结束，结果页已生成');
+          paintShare(d.poll);
+          window.scrollTo(0, 0);
+        }).catch(function(err){
+          closeBtn.disabled = false;
+          closeBtn.textContent = '结束表决';
+          toast(err.message);
+        });
+      };
+    }
+  }
+
+  /* ---------------- 表决 / 结果页 ---------------- */
+  function pagePoll(id){
+    app.innerHTML = header('')
+      + '<main class="wrap detail"><div class="loading">正在打开表决…</div></main>' + footer();
+
+    api('/api/polls/' + id + '?device=' + encodeURIComponent(deviceId()))
+      .then(function(d){
+        if (parseRoute().name !== 'poll' || parseRoute().id !== id) return;
+        state.poll = d.poll;
+        paintPoll();
+        if (d.poll.status === 'voting') startRefresh(id);
+      })
+      .catch(function(err){
+        failPage(err.status === 404 ? '链接已失效' : '打不开这场表决',
+          err.status === 404 ? '这场表决不存在，可能是链接不完整或议题已被删除。' : err.message);
+      });
+  }
+
+  function distRows(p, showTags){
+    var res = p.result || { winners: [], minority: [], tie: false, empty: true };
+    return p.options.map(function(name, i){
+      var tag = '';
+      if (showTags && !res.empty){
+        if (res.tie) tag = '<em class="tag tie">持平</em>';
+        else if (res.winners.indexOf(i) >= 0) tag = '<em class="tag win">胜出</em>';
+        else if (res.minority.indexOf(i) >= 0) tag = '<em class="tag min">少数派</em>';
+      }
+      var w = p.total ? Math.round(p.counts[i] * 1000 / p.total) / 10 : 0;
+      return '<div class="dist-row">'
+        + '<div class="dist-head">'
+        +   '<span class="dist-name">' + esc(name) + tag + '</span>'
+        +   '<span class="dist-num">' + p.counts[i] + ' 票 · ' + w + '%</span>'
+        + '</div>'
+        + '<div class="dist-track"><div class="dist-fill" style="--w:' + w + '%;background:' + color(i) + '"></div></div>'
+        + '</div>';
+    }).join('');
+  }
+
+  function distBlock(p, showTags){
+    return '<div class="card"><div class="section-head"><h2>票数分布</h2>'
+      + '<span data-live="head">' + p.total + ' 票 · ' + p.participants + ' 人已参与</span></div>'
+      + '<div class="dist" id="dist-body">' + distRows(p, showTags) + '</div></div>';
+  }
+
+  function resultBlock(p){
+    var res = p.result, title, note;
+    if (res.empty){
+      title = '本次表决未收到投票';
+      note = '没有票数就无法形成结论。可以先让同学打开链接投票，或由发起人延后截止时间。';
+    } else if (res.tie){
+      title = '各方票数持平，本次表决未形成多数';
+      note = '按规则不标注胜出方，下方回声区并列展示各方依据，供大家继续讨论。';
+    } else if (res.winners.length > 1){
+      title = '票数最高方并列，未形成单一结论';
+      note = '两队票数相同，无法判定唯一胜出方。下方回声区展示票数较少一方的依据。';
+    } else {
+      title = p.options[res.winners[0]] + ' 胜出';
+      note = '获得 ' + p.counts[res.winners[0]] + ' 票，占全部 ' + p.total + ' 票的 '
+        + pct(p.counts[res.winners[0]], p.total) + '% 。结论按多数票生效，回声区只呈现理由，不改变结果。';
+    }
+    return '<div class="result"><div class="rings"><span></span><span></span><span></span></div>'
+      + '<div class="result-label">RESULT / 表决结论</div>'
+      + '<h2>' + esc(title) + '</h2><p>' + esc(note) + '</p></div>';
+  }
+
+  function echoBlock(p){
+    var res = p.result;
+    if (res.empty) return '';
+    var reasons = p.reasons || [];
+    var comments = p.comments || [];
+    var byReason = {};
+    comments.forEach(function(c){
+      if (c.replyTo){ (byReason[c.replyTo] = byReason[c.replyTo] || []).push(c); }
+    });
+
+    var headTitle = res.tie ? '各方依据，全部展出' : '票数较少一方的理由';
+    var headNote = res.tie
+      ? '这场表决没有形成多数，所以不设结论。以下按时间顺序列出各方写下的依据。'
+      : '这些是票数较少一方写下的全部依据，原样呈现，不做编辑。读完之后可以在下方讨论。';
+
+    var items = reasons.map(function(r, i){
+      var replies = byReason[r.id] || [];
+      return '<div class="echo-card">'
+        + '<span class="idx">' + pad(i + 1) + '</span>'
+        + '<p>' + esc(r.reason) + '</p>'
+        + '<footer><span>' + esc(r.nickname || '匿名同学') + '</span>'
+        +   '<span>·</span><span>' + fmtTime(r.createdAt) + '</span>'
+        +   '<span class="opt">' + esc(r.option) + '</span></footer>'
+        + '<div class="echo-actions"><button class="reply-btn" data-reply="' + esc(r.id) + '" data-name="' + esc(r.nickname || '匿名同学') + '">回应这条依据</button></div>'
+        + (replies.length
+            ? '<div class="replies">' + replies.map(function(c){
+                return '<div class="reply"><b>' + esc(c.nickname || '匿名同学') + '</b>' + esc(c.content)
+                  + '<time>' + fmtTime(c.createdAt) + '</time></div>';
+              }).join('') + '</div>'
+            : '')
+        + '</div>';
+    }).join('');
+
+    return '<div class="echo">'
+      + '<div class="echo-rings"><span></span><span></span><span></span></div>'
+      + '<div class="echo-head"><div class="echo-eyebrow">ECHO / 少数派回声</div>'
+      + '<h2>' + esc(headTitle) + '</h2><p>' + esc(headNote) + '</p></div>'
+      + '<div class="echo-list">' + (items || '<div class="echo-empty">这一方没有留下依据。</div>') + '</div>'
+      + '</div>';
+  }
+
+  function collectReplies(c, kids, out){
+    (kids[c.id] || []).forEach(function(k){
+      out.push(k);
+      collectReplies(k, kids, out);
+    });
+    return out;
+  }
+
+  function commentNode(c, kids){
+    var name = c.nickname || '匿名同学';
+    var children = collectReplies(c, kids, []);
+    return '<div class="comment">'
+      + '<div class="avatar">' + esc(name.charAt(0)) + '</div>'
+      + '<div class="comment-body">'
+      + '<div class="comment-top"><b>' + esc(name) + '</b><time>' + fmtTime(c.createdAt) + '</time></div>'
+      + '<p>' + esc(c.content) + '</p>'
+      + '<div class="echo-actions"><button class="reply-btn" data-reply="' + esc(c.id) + '" data-name="' + esc(name) + '">回复</button></div>'
+      + (children.length
+          ? '<div class="replies">' + children.map(function(k){
+              return '<div class="reply"><b>' + esc(k.nickname || '匿名同学') + '</b>' + esc(k.content)
+                + '<time>' + fmtTime(k.createdAt) + '</time></div>';
+            }).join('') + '</div>'
+          : '')
+      + '</div></div>';
+  }
+
+  function commentsBlock(p){
+    var comments = p.comments || [];
+    var byId = {}, kids = {}, roots = [];
+    comments.forEach(function(c){ byId[c.id] = c; });
+    comments.forEach(function(c){
+      if (c.replyTo && byId[c.replyTo]) (kids[c.replyTo] = kids[c.replyTo] || []).push(c);
+      else roots.push(c);
+    });
+
+    return '<div class="comments">'
+      + '<h2>回声讨论 <span class="count">' + comments.length + '</span></h2>'
+      + '<p class="section-note">围绕结论与上面这些依据继续聊。留言不改变已产生的表决结果。</p>'
+      + '<form class="comment-form" id="comment-form">'
+      +   '<div id="reply-slot"></div>'
+      +   '<textarea id="comment-input" maxlength="300" placeholder="写下你的想法，或回应某一条依据。"></textarea>'
+      +   '<div class="comment-foot">'
+      +     '<input type="text" id="comment-nick" class="nick" maxlength="20" placeholder="昵称（选填）" value="' + esc(lsGet('echo:nick') || '') + '">'
+      +     '<button class="btn primary small" type="submit">发表留言</button>'
+      +     '<span class="hint">按时间正序展示</span>'
+      +   '</div>'
+      + '</form>'
+      + '<div class="comment-list" id="comment-list">'
+      +   (roots.length
+          ? roots.map(function(c){ return commentNode(c, kids); }).join('')
+          : '<div class="comment-empty">还没有留言，第一条可以是顺着回声继续问下去的问题。</div>')
+      + '</div></div>';
+  }
+
+  function paintPoll(){
+    var p = state.poll;
+    var closed = p.status === 'closed';
+    var mine = mineItem(p.id);
+    var link = location.origin + '/p/' + p.id;
+
+    var blocks = '';
+    if (closed){
+      blocks = resultBlock(p) + distBlock(p, true) + echoBlock(p) + commentsBlock(p);
+    } else if (p.hasVoted){
+      blocks = '<div class="voted-note"><div class="ok">✓</div><div>'
+        + '<h3>你已参与本次表决</h3>'
+        + '<p>这台设备对本题只接受一条记录。表决结束后，这里会自动变成结果页，票数较少一方的依据会集中展示。</p>'
+        + '</div></div>'
+        + distBlock(p, false)
+        + '<div class="card"><div class="section-head"><h2>让更多人参与</h2><span>' + remain(p.deadline) + '</span></div>'
+        + '<p class="hint" style="margin:0 0 14px">把链接转给还没投票的同学，票数会实时合并到同一份数据里。</p>'
+        + '<button class="btn ghost small js-copy-link">复制表决链接</button></div>';
+    } else {
+      blocks = ballotBlock(p) + distBlock(p, false);
+    }
+
+    var side = '<aside class="side">'
+      + '<div class="side-card"><h3>议题信息</h3>'
+      +   '<dl class="facts">'
+      +     '<div><dt>议题编号</dt><dd class="mono">#' + esc(p.id) + '</dd></div>'
+      +     '<div><dt>分类</dt><dd>' + esc(p.category) + '</dd></div>'
+      +     '<div><dt>状态</dt><dd>' + (closed ? '已结算' : '投票中') + '</dd></div>'
+      +     '<div><dt>截止时间</dt><dd>' + fmtFull(p.deadline) + '</dd></div>'
+      +     '<div><dt>已参与</dt><dd data-live="participants">' + p.participants + ' 人</dd></div>'
+      +     '<div><dt>剩余</dt><dd>' + (closed ? '—' : remain(p.deadline)) + '</dd></div>'
+      +   '</dl>'
+      +   '<button class="btn ghost small js-copy-link">复制表决链接</button>'
+      +   (mine ? '<a class="btn ghost small" href="/s/' + esc(p.id) + '" data-link style="margin-top:8px">分享与管理</a>' : '')
+      + '</div>'
+      + '<div class="notice"><b>一人一票的边界</b>'
+      +   '不注册账号就无法严格校验身份。同一设备对同一议题只接受一条记录，'
+      +   '清除浏览器数据或更换设备可以再次提交。本工具适用于同学之间的信任场景，不做强身份校验。</div>'
+      + '</aside>';
+
+    app.innerHTML = header('')
+      + '<main class="wrap detail">'
+      + '<a class="back" href="/" data-link>← 返回首页</a>'
+      + '<div class="detail-grid">'
+      + '<div>'
+      +   '<div class="topic-head">'
+      +     '<div class="chips"><span class="chip cat">' + esc(p.category) + '</span>' + statusChip(p)
+      +       (mine ? '<span class="chip admin">我发起</span>' : '') + '</div>'
+      +     '<h1>' + esc(p.title) + '</h1>'
+      +     (p.description ? '<p class="topic-desc">' + esc(p.description) + '</p>' : '')
+      +     '<div class="topic-meta"><span>#' + esc(p.id) + '</span><span class="sep"></span>'
+      +       '<span>' + (closed ? '已于 ' + fmtFull(p.closedAt || p.deadline) + ' 结算' : '截止 ' + fmtFull(p.deadline)) + '</span>'
+      +       '<span class="sep"></span><span data-live="participants">' + p.participants + ' 人已参与</span></div>'
+      +   '</div>'
+      +   '<div class="stack">' + blocks + '</div>'
+      + '</div>'
+      + side
+      + '</div></main>' + footer();
+
+    bindPoll(p, link);
+  }
+
+  function ballotBlock(p){
+    var options = p.options.map(function(name, i){
+      return '<label class="option">'
+        + '<input type="radio" name="opt" value="' + i + '">'
+        + '<span class="dot"></span>'
+        + '<span class="opt-text">' + esc(name) + '</span>'
+        + '<span class="opt-num">' + p.counts[i] + ' 票</span>'
+        + '</label>';
+    }).join('');
+
+    return '<div class="card ballot">'
+      + '<h2>选择你的立场</h2>'
+      + '<p class="sub">单选。提交前请写下依据，依据会在表决结束后进入回声区。</p>'
+      + '<div class="options" id="options">' + options + '</div>'
+      + '<label class="field"><span class="label">你的投票依据 <em class="req">必填</em></span>'
+      +   '<textarea id="reason" maxlength="500" placeholder="为什么这样选？一两句话说明理由即可。"></textarea>'
+      +   '<span class="field-foot"><em class="err" id="reason-err"></em>'
+      +   '<span class="counter" id="reason-count">0 / 500</span></span>'
+      + '</label>'
+      + '<div class="nick-row"><input type="text" id="nickname" maxlength="20" placeholder="昵称（选填，回声区会显示）" value="' + esc(lsGet('echo:nick') || '') + '"></div>'
+      + '<div class="form-actions">'
+      +   '<button class="btn primary" id="submit-vote" disabled>提交表决</button>'
+      +   '<span class="hint">提交后不可修改，同一设备只能投一次。</span>'
+      + '</div>'
+      + '</div>';
+  }
+
+  function bindPoll(p, link){
+    var copyBtns = document.querySelectorAll('.js-copy-link');
+    Array.prototype.forEach.call(copyBtns, function(btn){
+      btn.onclick = function(){ copyText(link, '链接已复制，可以发到群里了'); };
+    });
+
+    var form = document.getElementById('options');
+    if (form){
+      var reasonEl = document.getElementById('reason');
+      var submit = document.getElementById('submit-vote');
+      var errEl = document.getElementById('reason-err');
+      var countEl = document.getElementById('reason-count');
+
+      function refreshBtn(){
+        var picked = document.querySelector('#options input:checked');
+        submit.disabled = !(picked && reasonEl.value.trim().length);
+      }
+      Array.prototype.forEach.call(form.querySelectorAll('input'), function(input){
+        input.onchange = function(){ errEl.textContent = ''; refreshBtn(); };
+      });
+      reasonEl.oninput = function(){
+        countEl.textContent = reasonEl.value.length + ' / 500';
+        if (reasonEl.value.trim()) errEl.textContent = '';
+        refreshBtn();
+      };
+      reasonEl.onblur = function(){
+        if (!reasonEl.value.trim()) errEl.textContent = '请写下你的投票依据';
+      };
+
+      submit.onclick = function(){
+        var picked = document.querySelector('#options input:checked');
+        if (!picked){ toast('请先选择一个选项'); return; }
+        var reason = reasonEl.value.trim();
+        if (!reason){ errEl.textContent = '请写下你的投票依据'; return; }
+
+        var nick = (document.getElementById('nickname').value || '').trim();
+        lsSet('echo:nick', nick);
+        submit.disabled = true;
+        submit.textContent = '正在提交…';
+
+        api('/api/polls/' + p.id + '/votes', {
+          optionIndex: +picked.value, reason: reason, nickname: nick, deviceId: deviceId()
+        }).then(function(d){
+          state.poll = d.poll;
+          toast('投票已记录，感谢你的依据');
+          paintPoll();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }).catch(function(err){
+          submit.disabled = false;
+          submit.textContent = '提交表决';
+          toast(err.message);
+          if (err.code === 'ALREADY_VOTED' || err.code === 'CLOSED'){
+            api('/api/polls/' + p.id + '?device=' + encodeURIComponent(deviceId())).then(function(d){
+              state.poll = d.poll;
+              paintPoll();
+            });
+          }
+        });
+      };
+    }
+
+    var cform = document.getElementById('comment-form');
+    if (cform){
+      paintReplySlot();
+      cform.onsubmit = function(e){
+        e.preventDefault();
+        var input = document.getElementById('comment-input');
+        var content = input.value.trim();
+        if (!content){ toast('留言内容不能为空'); return; }
+        var nick = (document.getElementById('comment-nick').value || '').trim();
+        lsSet('echo:nick', nick);
+        var btn = cform.querySelector('button[type=submit]');
+        btn.disabled = true;
+        api('/api/polls/' + p.id + '/comments', {
+          content: content, nickname: nick, deviceId: deviceId(),
+          replyTo: state.reply ? state.reply.id : null
+        }).then(function(d){
+          state.poll = d.poll;
+          state.reply = null;
+          toast('留言已发布');
+          paintPoll();
+        }).catch(function(err){
+          btn.disabled = false;
+          toast(err.message);
+        });
+      };
+
+      Array.prototype.forEach.call(document.querySelectorAll('[data-reply]'), function(btn){
+        btn.onclick = function(){
+          state.reply = { id: btn.getAttribute('data-reply'), name: btn.getAttribute('data-name') };
+          paintReplySlot();
+          var input = document.getElementById('comment-input');
+          if (input){ input.focus(); }
+          var formEl = document.getElementById('comment-form');
+          if (formEl) formEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        };
+      });
+    }
+  }
+
+  function paintReplySlot(){
+    var slot = document.getElementById('reply-slot');
+    if (!slot) return;
+    if (!state.reply){ slot.innerHTML = ''; return; }
+    slot.innerHTML = '<div class="reply-chip">正在回复 ' + esc(state.reply.name)
+      + ' <button type="button" id="cancel-reply">取消</button></div>';
+    document.getElementById('cancel-reply').onclick = function(){
+      state.reply = null;
+      paintReplySlot();
+    };
+  }
+
+  /* ---------------- 轮询刷新 ---------------- */
+  function stopRefresh(){
+    if (state.timer){ clearInterval(state.timer); state.timer = null; }
+  }
+
+  function startRefresh(id){
+    stopRefresh();
+    state.timer = setInterval(function(){
+      if (parseRoute().name !== 'poll'){ stopRefresh(); return; }
+      api('/api/polls/' + id + '?device=' + encodeURIComponent(deviceId())).then(function(d){
+        var next = d.poll;
+        var prev = state.poll;
+        if (!prev) return;
+        if (prev.status !== next.status || prev.hasVoted !== next.hasVoted){
+          state.poll = next;
+          paintPoll();
+          if (next.status === 'closed'){ stopRefresh(); toast('表决已结束，结果页已生成'); }
+          return;
+        }
+        state.poll = next;
+        var dist = document.getElementById('dist-body');
+        if (dist) dist.innerHTML = distRows(next, next.status === 'closed');
+        var head = document.querySelector('[data-live="head"]');
+        if (head) head.textContent = next.total + ' 票 · ' + next.participants + ' 人已参与';
+        Array.prototype.forEach.call(document.querySelectorAll('[data-live="participants"]'), function(el){
+          el.textContent = el.tagName === 'DD' ? next.participants + ' 人' : next.participants + ' 人已参与';
+        });
+      }).catch(function(){});
+    }, 8000);
+  }
+
+  /* ---------------- 渲染入口 ---------------- */
+  function render(){
+    stopRefresh();
+    state.poll = null;
+    state.reply = null;
+    var r = parseRoute();
+    if (r.name === 'home') pageHome();
+    else if (r.name === 'new') pageNew();
+    else if (r.name === 'share') pageShare(r.id);
+    else if (r.name === 'poll') pagePoll(r.id);
+    else failPage('页面不存在', '这个地址没有对应的页面，可能是链接输入有误。');
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>
